@@ -4,6 +4,7 @@ import { Power } from '../icons'
 
 export type TabletTabId =
   | 'viewer'
+  | 'jog'
   | 'files'
   | 'macros'
   | 'tooling'
