@@ -1983,6 +1983,30 @@ export function SettingsPanel({
   const isSearching = filter.trim().length > 0;
   const activeCat = CAT_DEFS[category];
 
+  // FIG-06: derive the graphical navigator only from reported tree settings.
+  const topology = useMemo(() => {
+    const tree = settings.filter(s => s.F === "tree");
+    const axes = [...new Set(tree.flatMap(s => {
+      const match = s.P.match(/^\/?axes\/([xyzabc])\//i);
+      return match ? [match[1].toLowerCase()] : [];
+    }))].sort();
+    const groups = new Map<string, Setting[]>();
+    for (const setting of tree) {
+      const key = settingSectionName(treeSubcat(setting.P));
+      const list = groups.get(key) ?? [];
+      list.push(setting);
+      groups.set(key, list);
+    }
+    return { axes, groups, tree };
+  }, [settings]);
+
+  function showConfigGroup(key: string) {
+    setCategory("config");
+    setSubKey(key);
+    setFilter("");
+    setConfigSublistExpanded(true);
+  }
+
   function selectCategory(id: string) {
     if (id === "config" && category === "config" && !filter.trim()) {
       setConfigSublistExpanded((expanded) => !expanded);
@@ -2282,6 +2306,32 @@ export function SettingsPanel({
           )}
 
           <div className="flex-1 overflow-y-auto min-h-0">
+            {layoutMode === "tabbed" && !isSearching && category === "config" && topology.tree.length > 0 && (
+              <section className="ds-config-map">
+                <div className="ds-config-axis">
+                  <svg viewBox="0 0 240 150" role="img" aria-label={settingSectionName("Axes")}>
+                    <path d="M35 110 L150 110 L205 75 L90 75 Z" fill="var(--elevated)" stroke="var(--border)" />
+                    <path d="M35 110 L35 125 L150 125 L205 90 L205 75 M150 110 V125" fill="none" stroke="var(--border)" />
+                    {topology.axes.includes("x") && <g stroke="var(--accent)" fill="var(--accent)"><path d="M85 90 H185 M185 90 l-9 -5 M185 90 l-9 5" fill="none" strokeWidth="2"/><text x="192" y="94" stroke="none">X</text></g>}
+                    {topology.axes.includes("y") && <g stroke="var(--accent)" fill="var(--accent)"><path d="M85 90 L145 50 M145 50 l-10 2 M145 50 l-3 10" fill="none" strokeWidth="2"/><text x="151" y="48" stroke="none">Y</text></g>}
+                    {topology.axes.includes("z") && <g stroke="var(--accent)" fill="var(--accent)"><path d="M85 90 V20 M85 20 l-5 9 M85 20 l5 9" fill="none" strokeWidth="2"/><text x="96" y="24" stroke="none">Z</text></g>}
+                  </svg>
+                  <div className="ds-config-axis-list">
+                    {topology.axes.map(axis => <button key={axis} className="btn btn-ghost" onClick={() => showConfigGroup("Axes")}>{axis.toUpperCase()}</button>)}
+                  </div>
+                </div>
+                <div className="ds-config-groups">
+                  {buildSubKeys(settings, "config").map(key => {
+                    const count = topology.groups.get(settingSectionName(key))?.length ?? 0;
+                    return <button key={key} className="ds-config-node" aria-pressed={subKey === key} onClick={() => showConfigGroup(key)}>
+                      <Cpu size={18} />
+                      <span>{settingSectionName(key)}</span>
+                      <span className="font-mono text-text-muted">{count}</span>
+                    </button>;
+                  })}
+                </div>
+              </section>
+            )}
             {!isSearching && category === "firmware" && <FirmwareTab />}
             {!isSearching && category === "espnow" && <ESPNowPendantsTab />}
             {!isSearching && category === "limits" && (
