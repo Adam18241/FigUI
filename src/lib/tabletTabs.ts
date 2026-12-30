@@ -5,6 +5,7 @@ import { Power } from '../icons'
 export type TabletTabId =
   | 'viewer'
   | 'jog'
+  | 'operations'
   | 'files'
   | 'macros'
   | 'tooling'
@@ -52,3 +53,4 @@ export function buildFullTabletTabs(
     { id: 'plugins', label: __uiText("lib.tabletTabs.plugins.2", "Plugins"), Icon: Puzzle },
   ]
 }
+

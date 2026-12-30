@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useMachineStore } from '../store'
 import { uiText as __uiText } from '../lib/i18n'
 import { buildFullTabletTabs, type TabletTabId } from '../lib/tabletTabs'
@@ -12,6 +12,8 @@ import { FileManager } from './FileManager'
 import { Macros } from './Macros'
 import { Terminal } from './Terminal'
 import { PluginLauncher } from './PluginLauncher'
+import { OperationsPanel } from './OperationsPanel'
+import { initialCamDraft } from '../lib/cam'
 import type { Plugin } from '../types'
 
 export function DarkScreenWorkspace({ tab, setTab, onSetup, onLaunchPanel, probeActive, onProbeActiveChange }: {
@@ -28,7 +30,8 @@ export function DarkScreenWorkspace({ tab, setTab, onSetup, onLaunchPanel, probe
   const hasTools = settings.hasManualATC === true
   const tabs = buildFullTabletTabs(hasProbe, Boolean(settings.spindleMax), hasTools)
   const label = (id: TabletTabId) => tabs.find(t => t.id === id)?.label ?? id
-  const validTab = tab === 'jog' || tabs.some(t => t.id === tab)
+  const [camDraft, setCamDraft] = useState(initialCamDraft)
+  const validTab = tab === 'operations' || tab === 'jog' || tabs.some(t => t.id === tab)
   useEffect(() => {
     if (!validTab && !probeActive) setTab('viewer')
   }, [validTab, setTab, probeActive])
@@ -38,6 +41,7 @@ export function DarkScreenWorkspace({ tab, setTab, onSetup, onLaunchPanel, probe
     { id: 'viewer' as const, label: __uiText("components.DarkScreenWorkspace.run.1", "Run") },
     { id: 'jog' as const, label: __uiText("components.DarkScreenWorkspace.jog.1", "Jog") },
     ...(hasProbe ? [{ id: 'probing' as const, label: label('probing') }] : []),
+    { id: 'operations' as const, label: __uiText('components.DarkScreenWorkspace.operations.1', 'Operations') },
     { id: 'tooling' as const, label: __uiText("components.DarkScreenWorkspace.tools.1", "Tools") },
     { id: 'files' as const, label: label('files') },
   ]
@@ -67,6 +71,7 @@ export function DarkScreenWorkspace({ tab, setTab, onSetup, onLaunchPanel, probe
           <div className={`ds-panel ds-panel--${tab}`} key={tab}>
             {tab === 'viewer' && <GCodeViewer isTablet className="flex-1 min-h-0" />}
             {tab === 'jog' && <TabletJogPad />}
+            {tab === 'operations' && <OperationsPanel draft={camDraft} onChange={setCamDraft} onLoad={() => setTab('viewer')} />}
             {tab === 'files' && <FileManager isTablet workspace />}
             {tab === 'macros' && <Macros isTablet />}
             {tab === 'terminal' && <Terminal />}
