@@ -79,7 +79,7 @@ export function DRO({
 }: {
   isTablet?: boolean
   /** Fit beside Jog in short-height landscape without internal scroll. */
-  layout?: 'default' | 'topBand'
+  layout?: 'default' | 'topBand' | 'workspace'
 }) {
   const status = useMachineStore(s => s.status)
   const connected = useMachineStore(s => s.connected)
@@ -105,42 +105,42 @@ export function DRO({
   const pos = activePosition(status, positionMode)
   const isPortrait = useIsPortrait()
   const topBandLayout = layout === 'topBand'
-  const tightLayout = topBandLayout
+  const tightLayout = topBandLayout || layout === 'workspace'
   const tabletBtnSize = isTablet && isPortrait
     ? 'w-20 h-20'
-    : topBandLayout
+    : tightLayout
       ? 'w-12 h-12'
       : isTablet
         ? 'w-14 h-14'
         : 'w-8 h-8'
-  const tabletIconSize = isTablet && isPortrait ? 22 : topBandLayout ? 14 : isTablet ? 16 : 11
-  const tabletHomeIconSize = isTablet && isPortrait ? 30 : topBandLayout ? 18 : isTablet ? 22 : 13
-  const tabletCoordBothSize = topBandLayout
+  const tabletIconSize = isTablet && isPortrait ? 22 : tightLayout ? 14 : isTablet ? 16 : 11
+  const tabletHomeIconSize = isTablet && isPortrait ? 30 : tightLayout ? 18 : isTablet ? 22 : 13
+  const tabletCoordBothSize = tightLayout
     ? 'text-[1.45rem]'
     : isTablet
       ? 'text-[2.25rem]'
       : 'text-[1.05rem]'
-  const tabletCoordSingleSize = topBandLayout
+  const tabletCoordSingleSize = tightLayout
     ? 'text-[1.75rem]'
     : isTablet
       ? 'text-[3rem]'
       : 'text-[1.75rem]'
-  const tabletAxisLabelSize = topBandLayout ? 'text-xl' : isTablet ? 'text-2xl' : 'text-base'
+  const tabletAxisLabelSize = tightLayout ? 'text-xl' : isTablet ? 'text-2xl' : 'text-base'
   const tabletActionBtnClass = isTablet && isPortrait
     ? 'min-h-20 text-xl'
-    : topBandLayout
+    : tightLayout
       ? 'min-h-11 text-base'
       : isTablet
         ? 'min-h-14 text-lg'
         : 'min-h-7 text-base'
   const tabletStopBtnClass = isTablet && isPortrait
     ? 'min-h-20 text-xl'
-    : topBandLayout
+    : tightLayout
       ? 'min-h-11 text-sm'
       : isTablet
         ? 'min-h-14 text-lg'
         : 'min-h-7 text-sm'
-  const tabletFooterTextSize = topBandLayout
+  const tabletFooterTextSize = tightLayout
     ? 'text-sm'
     : isTablet
       ? 'text-xl'
@@ -343,7 +343,7 @@ export function DRO({
       </div>
 
       {/* Axis rows – compact */}
-      <div dir="ltr" className={`px-3 shrink-0 ${topBandLayout ? 'space-y-0 py-0.5' : 'space-y-0.5 py-2'}`}>
+      <div dir="ltr" className={`px-3 shrink-0 ${tightLayout ? 'space-y-0 py-0.5' : 'space-y-0.5 py-2'}`}>
         {positionMode === 'Both' && (
           <div className="flex items-center gap-2 pb-0.5">
             <span className="w-4 shrink-0" />
@@ -362,7 +362,7 @@ export function DRO({
           </div>
         )}
         {visibleAxes.map(ax => (
-          <div key={ax} className={`flex items-center ${topBandLayout ? 'gap-1' : 'gap-2'}`}>
+          <div key={ax} className={`flex items-center ${tightLayout ? 'gap-1' : 'gap-2'}`}>
             <span
               className={`font-black uppercase tracking-widest w-4 shrink-0 select-none ${tabletAxisLabelSize}`}
               style={{ color: AXIS_COLOR[ax] ?? 'var(--text-muted)' }}
@@ -480,7 +480,7 @@ export function DRO({
       </div>
 
       {/* Action buttons */}
-      <div dir="ltr" className={`border-t border-border px-3 flex gap-2 shrink-0 ${topBandLayout ? 'py-1' : 'py-2'}`}>
+      <div dir="ltr" className={`border-t border-border px-3 flex gap-2 shrink-0 ${tightLayout ? 'py-1' : 'py-2'}`}>
         {!shouldHideMotionControls && !isHomeAllPending && (
           <button
             className={`btn ${isLightTheme ? 'btn-accent-soft' : 'btn-warn'} min-w-0 flex-1 whitespace-normal py-1 leading-tight font-bold ${tabletActionBtnClass}`}
@@ -498,7 +498,7 @@ export function DRO({
             title={__uiText("components.DRO.home_all_axes.1", "Home all axes")}
             disabled={areAxisButtonsDisabled}
           >
-            <Home size={isTablet && isPortrait ? 24 : topBandLayout ? 18 : isTablet ? 20 : 12} />
+            <Home size={isTablet && isPortrait ? 24 : tightLayout ? 18 : isTablet ? 20 : 12} />
             {__uiText("components.DRO.home_all.1", "Home All")}
           </button>
         )}
@@ -508,7 +508,7 @@ export function DRO({
             onClick={cancelPendingAxisAction}
             title={__uiText("components.DRO.abort_homing_soft_reset_controller.1", "Abort homing (soft reset controller)")}
           >
-            <Square size={isTablet && isPortrait ? 24 : topBandLayout ? 18 : isTablet ? 20 : 12} className="fill-current" />
+            <Square size={isTablet && isPortrait ? 24 : tightLayout ? 18 : isTablet ? 20 : 12} className="fill-current" />
             {__uiText("components.DRO.abort_homing.1", "Abort Homing")}
           </button>
         )}
@@ -526,21 +526,21 @@ export function DRO({
 
       {status.state === 'Alarm' && (
         <div className={`flex flex-col border-t border-danger bg-danger/10 px-3 shrink-0 ${
-          topBandLayout ? 'py-1.5 gap-1.5' : 'py-2 gap-2'
+          tightLayout ? 'py-1.5 gap-1.5' : 'py-2 gap-2'
         }`}>
-          <div className={`flex items-start ${topBandLayout ? 'gap-2' : 'gap-2.5'}`}>
+          <div className={`flex items-start ${tightLayout ? 'gap-2' : 'gap-2.5'}`}>
             <TriangleAlert
               className="text-danger shrink-0"
-              size={topBandLayout ? 16 : isTablet ? 20 : 18}
+              size={tightLayout ? 16 : isTablet ? 20 : 18}
             />
             <div className="flex flex-col gap-0.5 flex-1 min-w-0">
               <span className={`font-bold text-danger uppercase tracking-wide leading-none ${
-                topBandLayout ? 'text-xs' : isTablet ? 'text-sm' : 'text-sm'
+                tightLayout ? 'text-xs' : isTablet ? 'text-sm' : 'text-sm'
               }`}>
                 {__uiText("components.DRO.alarm.1", "Alarm")}
               </span>
               <span className={`text-text-primary leading-snug ${
-                topBandLayout ? 'text-xs' : isTablet ? 'text-sm' : 'text-sm'
+                tightLayout ? 'text-xs' : isTablet ? 'text-sm' : 'text-sm'
               }`}>
                 {(status.alarmCode != null ? ALARM_MESSAGES[status.alarmCode] : undefined)
                   ?? status.alarmName
@@ -552,7 +552,7 @@ export function DRO({
           </div>
           <button
             className={`btn btn-danger w-full font-bold ${
-              topBandLayout ? 'h-7 text-xs' : isTablet ? 'h-8 text-sm' : 'h-7 text-sm'
+              tightLayout ? 'h-7 text-xs' : isTablet ? 'h-8 text-sm' : 'h-7 text-sm'
             }`}
             onClick={() => clearMachineAlarm(status.alarmCode)}
           >
@@ -563,7 +563,7 @@ export function DRO({
 
       {/* Feed / Spindle readout */}
       <div dir="ltr" className={`border-t border-border px-3 flex justify-between font-mono text-text-muted shrink-0 ${
-        topBandLayout ? 'py-0.5' : isTablet ? 'py-2' : 'py-1'
+        tightLayout ? 'py-0.5' : isTablet ? 'py-2' : 'py-1'
       } ${tabletFooterTextSize}`}>
         <div className="flex items-center gap-1.5">
           <span>F</span>
