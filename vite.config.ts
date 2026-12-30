@@ -20,6 +20,7 @@ const mangleReservedClasses = new Set([
   'light',
   'anthracite-dark',
   'midnight-dark',
+  'darkscreen-dark',
 ])
 const shouldMangleClass = (className: string) =>
   /[:-]/.test(className) &&
