@@ -1,4 +1,10 @@
 {
+  "components.DarkScreenWorkspace.run.1": "Run",
+  "components.DarkScreenWorkspace.jog.1": "Jog",
+  "components.DarkScreenWorkspace.tools.1": "Tools",
+  "components.DarkScreenWorkspace.setup.1": "Setup",
+  "components.DarkScreenWorkspace.original_notice.1": "Use the original tablet layout for this operation until workspace lifecycle validation is complete.",
+  "components.DarkScreenWorkspace.original.1": "Original tablet layout",
   "App.files.1": "文件",
   "App.macros.1": "宏",
   "App.plugins.1": "插件",
