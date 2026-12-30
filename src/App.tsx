@@ -315,6 +315,7 @@ function AppContent() {
   }, [])
   const [aboutOpen, setAboutOpen] = useState(false)
   const [mobilePanel, setMobilePanel]     = useState<MobilePanel>('control')
+  const [workspaceProbeActive, setWorkspaceProbeActive] = useState(false)
   const [tabletTab,   setTabletTab]       = useState<TabletTabId>('viewer')
   const [workspacePlugin, setWorkspacePlugin] = useState<Plugin | null>(null)
   const [controlsPlugin,  setControlsPlugin]  = useState<Plugin | null>(null)
@@ -850,7 +851,7 @@ function AppContent() {
       )}
 
       <Header
-        onSettingsClick={() => setSettingsOpen(true)}
+        onSettingsClick={() => { if (!workspaceProbeActive) setSettingsOpen(true) }}
         onAboutClick={() => setAboutOpen(true)}
         sticky={compactLandscapeScroll}
       />
@@ -858,7 +859,7 @@ function AppContent() {
       <ManualATCPrompt />
       <HoldPrompt />
 
-      {fullPlugin && (
+      {!workspaceProbeActive && fullPlugin && (
         <div className="flex-1 min-h-0 flex flex-col overflow-hidden p-3">
           <div className="panel flex flex-col flex-1 min-h-0 overflow-hidden">
             <PluginFrame plugin={fullPlugin} onClose={() => setFullPlugin(null)} inline />
@@ -866,7 +867,7 @@ function AppContent() {
         </div>
       )}
 
-      {!fullPlugin && activeLayout === 'mobile' && <div className="flex flex-col">
+      {!workspaceProbeActive && !fullPlugin && activeLayout === 'mobile' && <div className="flex flex-col">
         {mobilePanel === 'control' && (
           <div className="flex flex-col gap-3 p-3 pb-20">
             <DRO />
@@ -930,9 +931,9 @@ function AppContent() {
       </nav>}
 
 
-      {!fullPlugin && activeLayout === 'tablet' && (
-        layoutMode === 'tabbed' && !isPortrait && !isCompactLandscape && !jogPlugin && !workspacePlugin && !controlsPlugin ? (
-          <DarkScreenWorkspace tab={tabletTab} setTab={setTabletTab} onSetup={() => setSettingsOpen(true)} onLaunchPanel={handleLaunchPanel} />
+      {(workspaceProbeActive || (!fullPlugin && activeLayout === 'tablet')) && (
+        workspaceProbeActive || (layoutMode === 'tabbed' && !isPortrait && !isCompactLandscape && !jogPlugin && !workspacePlugin && !controlsPlugin) ? (
+          <DarkScreenWorkspace tab={workspaceProbeActive ? 'probing' : tabletTab} setTab={setTabletTab} onSetup={() => setSettingsOpen(true)} onLaunchPanel={handleLaunchPanel} probeActive={workspaceProbeActive} onProbeActiveChange={setWorkspaceProbeActive} />
         ) : <TabletMainShell
           tabletTab={tabletTab}
           setTabletTab={setTabletTab}
@@ -946,7 +947,7 @@ function AppContent() {
         />
       )}
 
-      {!fullPlugin && activeLayout === 'desktop' && (
+      {!workspaceProbeActive && !fullPlugin && activeLayout === 'desktop' && (
         <DesktopLayout
           workspacePlugin={workspacePlugin}
           controlsPlugin={controlsPlugin}
@@ -960,7 +961,7 @@ function AppContent() {
       )}
 
 
-      {settingsOpen && (
+      {!workspaceProbeActive && settingsOpen && (
         <div
           className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center sm:p-4"
           onClick={e => { if (e.target === e.currentTarget) requestSettingsClose() }}
