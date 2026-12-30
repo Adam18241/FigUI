@@ -313,7 +313,7 @@ export const useMachineStore = create<Store>((set) => ({
   units: localStorage.getItem('units') === 'in' ? 'in' : 'mm',
   layoutMode: ((): LayoutMode => {
     const v = localStorage.getItem('layoutMode')
-    return v === 'tablet' || v === 'desktop' ? v : 'auto'
+    return v === 'tablet' || v === 'desktop' || v === 'tabbed' ? v : 'auto'
   })(),
   positionMode: 'WPos',
   sidebarTab: 'files',
