@@ -372,6 +372,7 @@
   "components.SettingsPanel.light.1": "Açık",
   "components.SettingsPanel.dark.1": "Koyu",
   "components.SettingsPanel.midnight.1": "Gece yarısı",
+  "components.SettingsPanel.darkscreen.1": "DarkScreen",
   "components.SettingsPanel.loading_settings.1": "Ayarlar yükleniyor…",
   "components.SettingsPanel.no_settings_match.1": "Ayar eşleşmesi yok",
   "components.SingleBlockControl.single_block.1": "Tek blok",
