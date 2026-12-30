@@ -24,9 +24,10 @@ export function DarkScreenWorkspace({ tab, setTab, onSetup, onLaunchPanel }: {
   const hasTools = settings.hasManualATC === true
   const tabs = buildFullTabletTabs(hasProbe, Boolean(settings.spindleMax), hasTools)
   const label = (id: TabletTabId) => tabs.find(t => t.id === id)?.label ?? id
+  const validTab = tab === 'jog' || tabs.some(t => t.id === tab)
   useEffect(() => {
-    if (tab !== 'jog' && !tabs.some(t => t.id === tab)) setTab('viewer')
-  }, [tab, hasProbe, hasTools, settings.spindleMax, setTab])
+    if (!validTab) setTab('viewer')
+  }, [validTab, setTab])
   const group = ['files', 'macros', 'terminal', 'plugins'].includes(tab) ? 'files'
     : ['tooling', 'spindle', 'overrides'].includes(tab) ? 'tooling' : tab
   const primary = [
@@ -48,7 +49,7 @@ export function DarkScreenWorkspace({ tab, setTab, onSetup, onLaunchPanel }: {
         <aside className="ds-left">
           <DRO isTablet layout="workspace" />
           {tab !== 'viewer' && <JobControl />}
-          {tab === 'viewer' && <OverridesPanel className="panel ds-overrides" isTablet />}
+          {(tab === 'viewer' || tab === 'jog') && <OverridesPanel className="panel ds-overrides" isTablet />}
         </aside>
         <section className="ds-main">
           {group === 'files' && <nav className="ds-tabs ds-subtabs">
