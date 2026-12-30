@@ -372,6 +372,7 @@
   "components.SettingsPanel.light.1": "Light",
   "components.SettingsPanel.dark.1": "Dark",
   "components.SettingsPanel.midnight.1": "Midnight",
+  "components.SettingsPanel.darkscreen.1": "DarkScreen",
   "components.SettingsPanel.loading_settings.1": "Loading settings…",
   "components.SettingsPanel.no_settings_match.1": "No settings match",
   "components.SingleBlockControl.single_block.1": "Single block",
