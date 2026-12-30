@@ -967,11 +967,10 @@ function AppContent() {
           onClick={e => { if (e.target === e.currentTarget) requestSettingsClose() }}
         >
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
-          <div className="relative w-full sm:max-w-3xl
-                          h-[92dvh] sm:h-[min(85vh,720px)]
+          <div className={`relative w-full ${layoutMode === 'tabbed' && !isPortrait && !isCompactLandscape ? 'ds-setup-shell' : 'sm:max-w-3xl h-[92dvh] sm:h-[min(85vh,720px)]'}
                           bg-surface border-t sm:border border-border
                           rounded-t-2xl sm:rounded-lg
-                          shadow-2xl flex flex-col overflow-hidden animate-in">
+                          shadow-2xl flex flex-col overflow-hidden animate-in`}>
             <SettingsPanel
               onClose={() => setSettingsOpen(false)}
               onRequestCloseReady={requestClose => {
