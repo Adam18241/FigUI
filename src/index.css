@@ -1385,3 +1385,17 @@ textarea {
 .ds-primary button:disabled { opacity: .55; cursor: default; }
 .ds-left[inert] { opacity: .75; }
 @media (max-width: 800px) { .ds-probe-detail { grid-template-columns: 1fr; } }
+
+/* FIG-05: dedicated file browser and expanded setup workspace. */
+.ds-files { min-height: 0; }
+.ds-files .panel-header { flex-wrap: wrap; gap: 6px; }
+.ds-files input:not([type=checkbox]):not([type=file]) { min-width: 0; min-height: 44px; }
+.ds-files button { touch-action: manipulation; }
+.ds-file-pages { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 12px; border-top: 1px solid var(--border); flex-shrink: 0; }
+.ds-file-pages button { min-width: 56px; min-height: 44px; font-size: 24px; }
+.ds-panel--macros, .ds-panel--terminal, .ds-panel--plugins { border: 1px solid var(--border); border-radius: 5px; background: var(--surface); }
+.ds-panel--terminal { user-select: text; -webkit-user-select: text; }
+.ds-setup-shell { max-width: none; height: calc(100dvh - 32px); border-radius: 5px; }
+.ds-setup-shell nav button { min-height: 44px; }
+.ds-setup-shell input:not([type=checkbox]):not([type=radio]):not([type=range]), .ds-setup-shell select { min-height: 40px; }
+.ds-setup-shell > div > div:first-child button { min-height: 44px; min-width: 44px; }
