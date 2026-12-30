@@ -372,6 +372,7 @@
   "components.SettingsPanel.light.1": "Світла",
   "components.SettingsPanel.dark.1": "Темний",
   "components.SettingsPanel.midnight.1": "Північ",
+  "components.SettingsPanel.darkscreen.1": "DarkScreen",
   "components.SettingsPanel.loading_settings.1": "Завантаження налаштувань…",
   "components.SettingsPanel.no_settings_match.1": "Немає збігів налаштувань",
   "components.SingleBlockControl.single_block.1": "Один блок",
