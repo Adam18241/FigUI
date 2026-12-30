@@ -27,7 +27,7 @@
   color: var(--studio-text) !important;
 }
 
-html:not(.dark):not(.anthracite-dark):not(.midnight-dark) .config-studio {
+html:not(.dark):not(.anthracite-dark):not(.midnight-dark):not(.darkscreen-dark) .config-studio {
   --studio-canvas: #eef1f6;
   --studio-panel: #ffffff;
   --studio-node: #f8f9fc;
@@ -51,7 +51,7 @@ html:not(.dark):not(.anthracite-dark):not(.midnight-dark) .config-studio {
   --studio-toggle-on-track: #26735a;
 }
 
-html:not(.dark):not(.anthracite-dark):not(.midnight-dark)
+html:not(.dark):not(.anthracite-dark):not(.midnight-dark):not(.darkscreen-dark)
   .config-studio
   .studio-grabbable {
   cursor: move;
@@ -108,18 +108,32 @@ html:not(.dark):not(.anthracite-dark):not(.midnight-dark)
   background-color: var(--studio-toggle-on-track);
 }
 
-html:not(.dark):not(.anthracite-dark):not(.midnight-dark) .config-studio {
+html:not(.dark):not(.anthracite-dark):not(.midnight-dark):not(.darkscreen-dark) .config-studio {
   cursor:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M5 3l13 9-6 1.5L9 20z' fill='%23172033' stroke='%23fff' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E")
       5 3,
     default;
 }
 
-html:not(.dark):not(.anthracite-dark):not(.midnight-dark)
+html:not(.dark):not(.anthracite-dark):not(.midnight-dark):not(.darkscreen-dark)
   .config-studio
   :where(button, select) {
   cursor: pointer;
 }
-html:not(.dark):not(.anthracite-dark):not(.midnight-dark) .config-studio input {
+html:not(.dark):not(.anthracite-dark):not(.midnight-dark):not(.darkscreen-dark) .config-studio input {
   cursor: text;
+}
+
+.darkscreen-dark .config-studio {
+  --studio-canvas: #111519;
+  --studio-panel: #1b2127;
+  --studio-node: #252c33;
+  --studio-input: #0d1216;
+  --studio-elevated: #252c33;
+  --studio-button: #252c33;
+  --studio-border: #414b55;
+  --studio-text: #e6ebef;
+  --studio-muted: #a8b5bf;
+  --studio-label: #a8b5bf;
+  --studio-subtle: #a8b5bf;
 }
