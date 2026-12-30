@@ -9,6 +9,7 @@ export type TabletTabId =
   | 'files'
   | 'macros'
   | 'tooling'
+  | 'tool-library'
   | 'probing'
   | 'terminal'
   | 'spindle'

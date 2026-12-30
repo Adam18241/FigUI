@@ -5,7 +5,7 @@ import { useMachineStore, activePosition } from '../store'
 import { sendRaw, sendRealtime, sendSilentAlarmQuery } from '../lib/ws'
 import { jogFeedKeyForAxis, loadPersistedJogFeed } from '../lib/jog'
 import { clearMachineAlarm } from '../lib/alarm'
-import { droFeedUnitLabel, formatAxisCoord, formatFeedRate } from '../lib/units'
+import { feedUnitLabel, droFeedUnitLabel, formatAxisCoord, formatFeedRate } from '../lib/units'
 import { useControllerJobStarting } from '../lib/jobState'
 import { useManualAtcStore } from '../store/manualAtc'
 import { useGCodeStore } from '../store/gcode'
@@ -311,13 +311,13 @@ export function DRO({
       </div>
       <div className={`ds-dro-coords ${positionMode === 'Both' ? 'ds-dro-coords--both' : ''}`}>
         {positionMode === 'Both' && <div className="ds-dro-row ds-dro-axisheads"><span/ ><span>{__uiText("components.DRO.workspace_work.1.fig08_2", "Work")}</span><span>{__uiText("components.DRO.workspace_machine.1.fig08_2", "Machine")}</span></div>}
-        {displayAxes.map(ax => <div key={ax} className="ds-dro-row">
+        {displayAxes.map(ax => <div key={ax} className="ds-dro-row" data-selected={workspaceMotion && ax===selected}>
           <span className="ds-dro-axis" style={{color: AXIS_COLOR[ax]}}>{ax}</span>
           {positionMode === 'Both' ? <>{readout(ax,'WPos',wCoords[ax])}{readout(ax,'MPos',mCoords[ax])}</> : readout(ax,positionMode,coordValues[ax])}
         </div>)}
       </div>
       <div className="ds-dro-readouts">
-        <span><small>{__uiText("components.JogPad.prop_label.5", "Feed")}</small><b>{live ? formatFeedRate(status.feed, units) : '—'}</b><small>{droFeedUnitLabel(units)}</small></span>
+        <span><small>{__uiText("components.JogPad.prop_label.5", "Feed")}</small><b>{live ? formatFeedRate(status.feed, units) : '—'}</b><small>{feedUnitLabel(units)}</small></span>
         <span><small>{__uiText("lib.tabletTabs.spindle.1.fig08_1", "Spindle")}</small><b>{live ? status.spindle : '—'}</b><small>rpm</small></span>
         <span><small>{__uiText("components.DRO.workspace_units.1", "Units")}</small><b>{units}</b></span>
       </div>
@@ -326,8 +326,8 @@ export function DRO({
       </button> : workspaceMotion && <div className="ds-dro-actions">
         <label><span>{__uiText("components.DRO.workspace_axis.1", "Selected axis")}</span><select value={selected} onChange={e => setWorkspaceAxis(e.target.value)}>{visibleAxes.map(ax => <option key={ax}>{ax}</option>)}</select></label>
         <div className="ds-dro-buttons">
-          <button className="btn btn-ghost" disabled={!canPosition} onClick={() => { if(canActNow('position')) zeroAxis(selected) }}>{formatUi(__uiText("components.DRO.dynamic.6.fig08_1", "Zero {v0}"), {v0:selected})}</button>
-          <button className="btn btn-ghost" disabled={!canPosition} onClick={() => { if(canActNow('position')) goToZero(selected) }}>{formatUi(__uiText("components.DRO.workspace_go_zero.1", "Go {axis} 0"), {axis:selected})}</button>
+          <button className="btn btn-ghost" disabled={!canPosition} onClick={() => { if(canActNow('position')) zeroAxis(selected) }}>{formatUi(__uiText("components.DRO.set_zero_fig09.1", "Set {v0} Zero"), {v0:selected})}</button>
+          <button className="btn btn-ghost" disabled={!canPosition} onClick={() => { if(canActNow('position')) goToZero(selected) }}>{formatUi(__uiText("components.DRO.workspace_go_to_zero_fig09.1", "Go to {axis} Zero"), {axis:selected})}</button>
           <button className="btn btn-ghost" disabled={!canHome} onClick={() => { if(canActNow('home')) homeAxis(selected) }}>{formatUi(__uiText("components.DRO.dynamic.9.fig08_1", "Home {v0}"), {v0:selected})}</button>
         </div>
         <div className="ds-dro-buttons">

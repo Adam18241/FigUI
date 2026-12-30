@@ -216,3 +216,15 @@ export interface CamHandoffState { connected: boolean; statusReceived: boolean; 
 export function canHandoffCam(s: CamHandoffState) {
   return s.connected && s.statusReceived && s.state === 'Idle' && !s.sdFilename && !s.resetPending && !s.jobTracked && !s.senderActive && !s.loading && !s.uploading
 }
+
+/** Feed-motion duration only: excludes rapids, acceleration, initial position and spindle delays. */
+export function camFeedSeconds(plan: CamPlan): number {
+  let seconds=0
+  for(let i=1;i<plan.moves.length;i++){
+    const m=plan.moves[i],p=plan.moves[i-1]
+    if(m.kind==='rapid')continue
+    const rate=m.kind==='plunge'?plan.plunge:plan.feed
+    seconds+=Math.hypot(m.x-p.x,m.y-p.y,m.z-p.z)/rate*60
+  }
+  return Math.max(0,seconds)
+}

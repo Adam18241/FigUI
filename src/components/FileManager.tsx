@@ -284,7 +284,7 @@ function FileRow({
         {!renaming && workspace && !selectionMode && !entry.isDir && isGcode(entry.name) && <button className="btn btn-ghost ds-file-load" disabled={!canLoadGcode} onClick={handleGcodeLoad}>{__uiText("components.FileManager.workspace_load.1","Load")}</button>}
         {!renaming && workspace && <button className="ds-file-action" aria-label={entry.name} onClick={handleTap}>{entry.isDir ? '›' : '⋯'}</button>}
         {!renaming && isTablet && !entry.isDir && (
-          <span className="shrink-0 text-base text-text-dim font-mono text-right whitespace-nowrap">
+          <span className={`shrink-0 text-base text-text-dim font-mono text-right whitespace-nowrap ${workspace?"ds-file-size":""}`}>
             {fmtSize(entry.size)}
           </span>
         )}

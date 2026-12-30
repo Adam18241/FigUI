@@ -3,9 +3,10 @@ import { uiText as __uiText } from '../lib/i18n'
 import type { ReactNode } from 'react'
 import type { FluidNCSetting } from '../types'
 import { configAxes, configAxis, configDetails, configLeaf, configPage, configParts, configValue, homingDirection } from '../lib/machineConfigViews'
+import { Axis3D, Gauge, Home, CircuitBoard, Settings2, Target, Wrench, Power } from '../icons'
 import type { ConfigDetail } from '../lib/machineConfigViews'
 
-const MM = 'mm'
+const MM = 'mm', MM_MIN='mm/min'
 const CNC = 'CNC'
 
 function ConfigurationDiagram({ detail, axis, settings }: { detail: ConfigDetail; axis: string; settings: FluidNCSetting[] }) {
@@ -75,21 +76,34 @@ export function MachineConfigView({ settings, groupSettings, groups, group, grou
   const detail = details.find(d => d.id === detailSelection) ?? details[0]
   const visible = configPage(detail?.rows ?? [], page, pageSize)
   const resetDetail = () => { setDetailSelection(''); setPage(0) }
-  const selectGroup = (g: string) => { onGroup(g); resetDetail(); setOverview(false) }
+  const selectGroup = (g: string, detailId='') => { onGroup(g); resetDetail(); setDetailSelection(detailId);setOverview(false) }
+  const selectedAxis=axes.includes(axisSelection)?axisSelection:axes[0]??''
+  const axisDetails=configDetails(settings,'Axes',selectedAxis)
+  const shortcuts=[
+    {kind:'motion',label:__uiText('components.MachineConfigView.motion_card.1','Motion & travel'),Icon:Gauge},
+    {kind:'homing',label:__uiText('components.MachineConfigView.homing_card.1','Homing'),Icon:Home},
+    {kind:'limits',label:__uiText('components.MachineConfigView.limits_card.1','Limits'),Icon:Target},
+    {kind:'motor',label:__uiText('components.MachineConfigView.motor_card.1','Motor / I/O'),Icon:CircuitBoard},
+  ] as const
+  const icons:Record<string,typeof Axis3D>={General:Settings2,Axes:Axis3D,Spindle:Power,Probe:Target,Controls:CircuitBoard}
+  const axisColor=(axis:string)=>axis==='x'?'var(--danger)':axis==='y'?'var(--ok)':axis==='z'?'var(--info)':'var(--accent)' 
   if (overview) return <section className="ds-config-detail">
     <div className="ds-config-map ds-config-overview">
       <div className="ds-config-axis">
         <svg viewBox="0 0 240 150" role="img" aria-label={__uiText("components.MachineConfigView.topology.1", "Reported machine axes")}>
           <path d="M35 110 L150 110 L205 75 L90 75 Z M35 110 V125 H150 L205 90 V75 M150 110 V125" fill="var(--elevated)" stroke="var(--border-strong)" />
-          {axes.includes('x') && <g stroke="var(--accent)" fill="var(--accent)"><path d="M85 90 H185 M185 90 l-9 -5 M185 90 l-9 5" fill="none" strokeWidth="2"/><text x="192" y="94" stroke="none">X</text></g>}
-          {axes.includes('y') && <g stroke="var(--accent)" fill="var(--accent)"><path d="M85 90 L145 50 M145 50 l-10 2 M145 50 l-3 10" fill="none" strokeWidth="2"/><text x="151" y="48" stroke="none">Y</text></g>}
-          {axes.includes('z') && <g stroke="var(--accent)" fill="var(--accent)"><path d="M85 90 V20 M85 20 l-5 9 M85 20 l5 9" fill="none" strokeWidth="2"/><text x="96" y="24" stroke="none">Z</text></g>}
+          {axes.includes('x') && <g stroke={axisColor('x')} fill={axisColor('x')}><path d="M85 90 H185 M185 90 l-9 -5 M185 90 l-9 5" fill="none" strokeWidth="2"/><text x="192" y="94" stroke="none">X</text></g>}
+          {axes.includes('y') && <g stroke={axisColor('y')} fill={axisColor('y')}><path d="M85 90 L145 50 M145 50 l-10 2 M145 50 l-3 10" fill="none" strokeWidth="2"/><text x="151" y="48" stroke="none">Y</text></g>}
+          {axes.includes('z') && <g stroke={axisColor('z')} fill={axisColor('z')}><path d="M85 90 V20 M85 20 l-5 9 M85 20 l5 9" fill="none" strokeWidth="2"/><text x="96" y="24" stroke="none">Z</text></g>}
         </svg>
-        <div className="ds-config-axis-list">{axes.map(a => <button className="btn btn-ghost" key={a} onClick={() => { setAxisSelection(a); selectGroup('Axes') }}>{a.toUpperCase()}</button>)}</div>
+        <div className="ds-config-axis-list">{axes.map(a => <button className="btn btn-ghost" key={a} aria-pressed={a===selectedAxis} style={{color:axisColor(a)}} onClick={() => setAxisSelection(a)}>{a.toUpperCase()}</button>)}</div>
+        {selectedAxis && <dl className="ds-config-axis-summary"><dt>{__uiText('components.MachineConfigView.travel_overview.1','Travel')}</dt><dd>{configValue(settings,`axes/${selectedAxis}/max_travel_mm`)??'—'} {MM}</dd><dt>{__uiText('components.MachineConfigView.speed_overview.1','Max rate')}</dt><dd>{configValue(settings,`axes/${selectedAxis}/max_rate_mm_per_min`)??'—'} {MM_MIN}</dd></dl>}
       </div>
-      <div className="ds-config-groups">{groups.map(g => <button key={g} className="ds-config-node" onClick={() => selectGroup(g)}>{groupLabel(g)}</button>)}</div>
+      <div className="ds-config-groups">{groups.map(g => {const Icon=icons[g]??Wrench;return <button key={g} className="ds-config-node" onClick={() => selectGroup(g)}><Icon size={22}/><span>{groupLabel(g)}</span><span aria-hidden="true">›</span></button>})}
+        {groups.includes('Axes') && shortcuts.map(({kind,label,Icon})=>{const d=axisDetails.find(d=>d.kind===kind);return d?<button className="ds-config-node ds-config-shortcut" key={kind} onClick={()=>selectGroup('Axes',d.id)}><Icon size={21}/><span>{selectedAxis.toUpperCase()} · {label}</span><span aria-hidden="true">›</span></button>:null})}
+      </div>
     </div>
-    <small className="ds-config-note">{__uiText("components.MachineConfigView.choose_section.1", "Select an axis or configuration section.")}</small>
+    <small className="ds-config-note">{__uiText("components.MachineConfigView.choose_section.1", "Select an axis, then open a reported configuration section.")}</small>
   </section>
   return <section className="ds-config-detail">
     <div className="ds-config-selectors">

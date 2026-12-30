@@ -1,6 +1,6 @@
 # FigUI custom workspace — UI style guide
 
-**Revision 1.1 | FIG-08 | 2026-12-31**
+**Revision 1.2 | FIG-09 | 2026-12-31**
 
 This is the normative design standard for the custom iPad workspace in Adam18241/FigUI. Read before every UI pass. It supersedes FIG-01's allowance for routine internal scrolling in the custom workspace; original upstream layouts remain unchanged. Functional parity and safe machine operation take precedence over cosmetics.
 
@@ -100,3 +100,15 @@ Palette, spacing, target viewports and tab ordering are initial design defaults.
 - Use a plainly marked DEMO state, label the software reset Soft Reset and retain physical E-stop distinction. Never interpret the absence of an active input flag as proof of safe machinery.
 
 FIG-08 software validation at 1024×650, 1024×768, 1180×820 and 1366×1024 is a desktop browser check; actual iPad touch/keyboard/standalone and real machine acceptance remain separate.
+
+
+## 9. FIG-09 visual and workflow standard (revision 1.2)
+
+- Primary task controls share 44 CSS px minimum nominal height, 4 px radii, consistent borders and selection, 8 px gutters and 10 px panel padding; short landscape uses 5 px gutters and 6 px padding without global scaling. Keep deliberate compact exceptions for viewer toolbar controls and captions, not for motion controls.
+- Axis identity is semantic: X red, Y green and Z blue, always with text labels; these are axis indicators, not alarm/ready meanings. Probe plan views use +Y upward and +X right; edge-center elevation/procedure views label their own axis direction. Dimensional annotations must correspond to the active parameters rather than static decorative geometry.
+- Separate reference data from machine state. Tools opens the local cutter library; records hold tool number, description, type and metric diameter. Tool selection must not activate, install, compensate or command a tool. Actual controller tool is reported independently. A diameter transfer opens Operations at Cutting, retains the draft and requires explicit verification of the installed cutter. Incompatible milling/drilling records block generation handoff until corrected.
+- Operations keeps Geometry/Cutting/Review context on tab changes. Field focus links to dimension/path detail. Review shows work offset, cutter, spindle speed, motion span and clearly labelled feed-only estimate; excludes rapids, spindle delay and acceleration. Review is never a command to start cutting.
+- Probe parameters are retained separately for each cycle in metric storage. Latest contact shows raw reported machine coordinates converted to display units; contact report is not proof that subsequent offset or retract commands completed. Tool setup's Probe Z reference action selects the Z-surface cycle, without moving.
+- Machine setup uses selectable reported axis summaries and direct Motion, Homing, Limits and Motor/I/O shortcuts where actual data exists. Original configuration editing, validation and raw access remain available. No invented values or implied hardware.
+- Show an active job's program identity outside Run; work coordinates and live inputs remain visible. Guard new jog/spindle/probe starts against stale, reset, active job/sender or ATC state. Stop/cancel functions remain available as appropriate.
+- Keep the canonical iPad landscape checks at 1024×650, 1024×768, 1180×820 and 1366×1024. Test every cycle, operation stage, tool editor, file utility and setup navigation in addition to key workflows. These checks cannot establish physical machine safety or iPad Safari behavior.

@@ -4162,11 +4162,11 @@ export function GCodeViewer({ className, isTablet, workspace = false, showOverri
                   type="button"
                   className="flex items-center gap-1.5 rounded border border-border bg-surface/80 backdrop-blur-sm px-3 py-1.5 text-sm font-semibold text-text-primary shadow-sm hover:border-info/60 hover:text-info active:bg-elevated disabled:opacity-50 disabled:hover:border-border disabled:hover:text-text-primary"
                   onClick={openFramingDialog}
-                  disabled={!connected || status.state !== 'Idle' || controllerResetPending}
+                  disabled={!connected || workspace && !statusReceived || status.state !== 'Idle' || controllerResetPending}
                   title={!connected || status.state !== 'Idle' || controllerResetPending ? __uiText("components.GCodeViewer.wait_for_the_controller_to_be_ready.1", "Wait for the controller to be ready before framing") : __uiText("components.GCodeViewer.frame_the_cutting_extents_at_cleara.1", "Frame the cutting extents at clearance height")}
                 >
                   <Maximize size={14} />
-                  {__uiText("components.GCodeViewer.frame.1", "Frame")}
+                  {workspace ? __uiText("components.GCodeViewer.frame_fig09.1", "Frame (motion)") : __uiText("components.GCodeViewer.frame.1", "Frame")}
                 </button>
                 <button
                   type="button"
@@ -4175,7 +4175,7 @@ export function GCodeViewer({ className, isTablet, workspace = false, showOverri
                   title={__uiText("components.GCodeViewer.preview_the_toolpath_motion_without.1", "Preview the toolpath motion without sending commands")}
                 >
                   <Play size={14} />
-                  {__uiText("components.GCodeViewer.simulate.1", "Simulate")}
+                  {workspace ? __uiText("components.GCodeViewer.simulation_fig09.1", "Preview simulation") : __uiText("components.GCodeViewer.simulate.1", "Simulate")}
                 </button>
               </div>
             ) : (
@@ -4393,7 +4393,7 @@ export function GCodeViewer({ className, isTablet, workspace = false, showOverri
       </div>
 
       {/* Permanent bottom strip */}
-      <div className="shrink-0 border-t border-border bg-surface px-4 pt-2.5 pb-3 flex flex-col gap-2">
+      <div className={`shrink-0 border-t border-border bg-surface px-4 pt-2.5 pb-3 flex flex-col gap-2 ${workspace?"ds-run-controls":""}`}>
         {/* Progress bar — only while a job is active */}
         {(isJobRunning || isJobHeld || simulationActive) && (
           <div className="flex flex-col gap-1.5">
@@ -4656,7 +4656,7 @@ export function GCodeViewer({ className, isTablet, workspace = false, showOverri
               title={controllerJobStarting ? __uiText("components.GCodeViewer.request_a_feed_hold_while_the_job_s.1", "Request a feed hold while the job starts") : undefined}
             >
               <Pause size={isTablet ? 18 : 13} />
-              {__uiText("components.GCodeViewer.pause.2", "Pause")}
+              {workspace ? __uiText("components.GCodeViewer.feed_hold_fig09.1", "Feed Hold") : __uiText("components.GCodeViewer.pause.2", "Pause")}
             </button>
           )}
           {(status.state === 'Run' || status.state === 'Hold' || parkPending) && (

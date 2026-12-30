@@ -6,9 +6,10 @@ globalThis.localStorage = {
   getItem: key => storage.get(key) ?? null,
   setItem: (key, value) => storage.set(key, value),
 }
-globalThis.document = {
+globalThis.document = Object.assign(new EventTarget(), {
   documentElement: { classList: { add() {}, remove() {} } },
-}
+})
+globalThis.window = Object.assign(new EventTarget(), { location: { protocol: 'http:', pathname: '/' } })
 
 const bundle = await build({
   stdin: {

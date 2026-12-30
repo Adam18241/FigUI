@@ -8,7 +8,7 @@ class MemoryStorage {
 }
 
 Object.assign(globalThis, {
-  document: { documentElement: { classList: { add() {}, remove() {} } } },
+  document: Object.assign(new EventTarget(), { documentElement: { classList: { add() {}, remove() {} } } }),
   window: Object.assign(new EventTarget(), { location: { protocol: 'http:', pathname: '/' } }),
   localStorage: new MemoryStorage(),
 })
@@ -50,3 +50,4 @@ assert.match(html, />0\.1<\/text>/)
 assert.ok(!html.includes('>0.01</text>'))
 
 console.log('fine jog tests passed')
+

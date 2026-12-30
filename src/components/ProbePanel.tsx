@@ -17,6 +17,7 @@ import { alarmCodeFromName } from '../lib/alarmCodes'
 import { parseDecimalInput } from '../lib/numberInput'
 import { useGCodeStore } from '../store/gcode'
 import { useGCodeSenderStore } from '../store/gcodeSender'
+import { parseProbePreset, probeEdgeGeometry } from '../lib/probeUi'
 import { workspaceMotionPermissions } from '../lib/workspaceUi'
 
 type Axis = 'X' | 'Y' | 'Z'
@@ -79,12 +80,27 @@ function usePersisted<T>(key: string, init: T): [T, (v: T) => void] {
     return init
   })
   function persist(v: T) {
-    localStorage.setItem(key, JSON.stringify(v))
+    try {localStorage.setItem(key, JSON.stringify(v))}catch{/* session-only */}
     setVal(v)
   }
   return [val, persist]
 }
 
+// Each workspace cycle keeps a separate metric preset; legacy layouts retain their keys.
+function useCycleNumber(key:string, init:number, workspace:boolean, cycle:CycleId):[number,(v:number)=>void] {
+  const [legacy,setLegacy]=usePersisted(key,init)
+  const [values,setValues]=useState<Partial<Record<CycleId,number>>>({})
+  const storageKey='figui.workspace.'+key+'.'+cycle
+  let stored=Number.isFinite(legacy) && legacy>=0?legacy:init
+  if(workspace)try{stored=parseProbePreset(localStorage.getItem(storageKey),stored)}catch{/* retain baseline */}
+  const value=workspace?(values[cycle]??stored):legacy
+  return [value,(v:number)=>{
+    if(!workspace){setLegacy(v);return}
+    if(!Number.isFinite(v)||v<0)return
+    try {localStorage.setItem(storageKey,JSON.stringify(v))}catch{/* session-only */}
+    setValues(old=>({...old,[cycle]:v}))
+  }]
+}
 function number(value: number) {
   return Number.isFinite(value) ? Number(value.toFixed(4)) : 0
 }
@@ -134,11 +150,11 @@ function ProbeGraphic({
   const side = cycle.includes('negative') ? 'negative' : 'positive'
   const axis = cycle.startsWith('x-') ? 'X' : cycle.startsWith('y-') ? 'Y' : null
   const horizontal = axis === 'X'
-  const arrow = side === 'negative'
-    ? horizontal ? 'M68 60 H39' : 'M60 68 V39'
-    : horizontal ? 'M52 60 H81' : 'M60 52 V81'
-  const edgeProbeX = horizontal ? (side === 'negative' ? 78 : 42) : 60
-  const edgeProbeY = horizontal ? 60 : (side === 'negative' ? 78 : 42)
+  const schematic = probeEdgeGeometry(horizontal,side==='negative')
+  const arrowStart=schematic.start+(schematic.face-schematic.start)*.25
+  const arrow=horizontal?`M${arrowStart} 60 H${schematic.face}`:`M60 ${arrowStart} V${schematic.face}`
+  const edgeProbeX=horizontal?schematic.start:60
+  const edgeProbeY=horizontal?60:schematic.start
   const id = cycle.replace(/-/g, '')
 
   function activeCenterStep() {
@@ -198,13 +214,13 @@ function ProbeGraphic({
           <path d="M0 0 L7 3.5 L0 7Z" fill="var(--accent)" />
         </marker>
         <marker id={`axis-x-${id}`} markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto">
-          <path d="M0 0 L5 2.5 L0 5Z" fill="#ef4444" />
+          <path d="M0 0 L5 2.5 L0 5Z" fill="var(--danger)" />
         </marker>
         <marker id={`axis-y-${id}`} markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto">
-          <path d="M0 0 L5 2.5 L0 5Z" fill="#22c55e" />
+          <path d="M0 0 L5 2.5 L0 5Z" fill="var(--ok)" />
         </marker>
         <marker id={`axis-z-${id}`} markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto">
-          <path d="M0 0 L5 2.5 L0 5Z" fill="#3b82f6" />
+          <path d="M0 0 L5 2.5 L0 5Z" fill="var(--info)" />
         </marker>
         <linearGradient id={`probeMetal${id}`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="var(--surface)" />
@@ -225,8 +241,8 @@ function ProbeGraphic({
       </defs>
       <rect x="1" y="1" width="118" height="118" rx="8" fill="rgb(var(--accent-rgb) / .035)" stroke="var(--border)" />
       {axis && !centerAxis && <>
-        <path d="M12 108 H31" stroke="#ef4444" strokeWidth="1.2" markerEnd={`url(#axis-x-${id})`} />
-        <path d="M12 108 V89" stroke="#22c55e" strokeWidth="1.2" markerEnd={`url(#axis-y-${id})`} />
+        <path d="M12 108 H31" stroke="var(--danger)" strokeWidth="1.2" markerEnd={`url(#axis-x-${id})`} />
+        <path d="M12 108 V89" stroke="var(--ok)" strokeWidth="1.2" markerEnd={`url(#axis-y-${id})`} />
         <text x="35" y="111" fill="var(--text-dim)" fontSize="8">X+</text>
         <text x="4" y="84" fill="var(--text-dim)" fontSize="8">Y+</text>
       </>}
@@ -248,8 +264,8 @@ function ProbeGraphic({
           <rect x="10" y="10" width="100" height="100" rx="4" fill={`url(#probeHatch${id})`} stroke="var(--border-strong)" />
           <rect x="22" y="22" width="76" height="76" rx="3" fill="var(--surface)" stroke="var(--text-muted)" strokeWidth="1.2" />
         </>}
-        <path d="M27 60 H49 M93 60 H71 M60 27 V49 M60 93 V71" stroke="var(--accent)" strokeWidth="2" strokeDasharray="3 2" />
-        <path d="M49 60 L44 57 V63Z M71 60 L76 57 V63Z M60 49 L57 44 H63Z M60 71 L57 76 H63Z" fill="var(--accent)" />
+        <path d="M49 60 H27 M71 60 H93 M60 49 V27 M60 71 V93" stroke="var(--accent)" strokeWidth="2" strokeDasharray="3 2" />
+        <path d="M27 60 L32 57 V63Z M93 60 L88 57 V63Z M60 27 L57 32 H63Z M60 93 L57 88 H63Z" fill="var(--accent)" />
         <circle cx="60" cy="60" r="15" fill="rgb(var(--accent-rgb) / .07)" stroke="var(--accent)" strokeDasharray="2 2" />
         <TopProbe x={60} y={60} />
         <path d="M48 60 H72 M60 48 V72" stroke="var(--ok)" strokeWidth=".8" />
@@ -261,29 +277,29 @@ function ProbeGraphic({
         <rect x="10" y="10" width="100" height="100" rx="4" fill={`url(#probeHatch${id})`} stroke="var(--border-strong)" />
         <rect x="22" y="22" width="76" height="76" rx="3" fill="var(--surface)" stroke="var(--text-muted)" strokeWidth="1.2" />
         {centerAxis === 'X'
-          ? <><path d="M27 60 H49 M93 60 H71" stroke="var(--accent)" strokeWidth="2" strokeDasharray="3 2" />
-            <path d="M49 60 L44 57 V63Z M71 60 L76 57 V63Z" fill="var(--accent)" /></>
-          : <><path d="M60 27 V49 M60 93 V71" stroke="var(--accent)" strokeWidth="2" strokeDasharray="3 2" />
-            <path d="M60 49 L57 44 H63Z M60 71 L57 76 H63Z" fill="var(--accent)" /></>}
+          ? <><path d="M49 60 H27 M71 60 H93" stroke="var(--accent)" strokeWidth="2" strokeDasharray="3 2" />
+            <path d="M27 60 L32 57 V63Z M93 60 L88 57 V63Z" fill="var(--accent)" /></>
+          : <><path d="M60 49 V27 M60 71 V93" stroke="var(--accent)" strokeWidth="2" strokeDasharray="3 2" />
+            <path d="M60 27 L57 32 H63Z M60 93 L57 88 H63Z" fill="var(--accent)" /></>}
         <TopProbe x={60} y={60} />
         <path d={centerAxis === 'X' ? 'M44 60 H76 M60 52 V68' : 'M52 60 H68 M60 43 V77'} stroke="var(--ok)" strokeWidth=".8" />
-        <SequenceBadge x={centerAxis === 'X' ? 29 : 74} y={centerAxis === 'X' ? 48 : 29} value={1} />
-        <SequenceBadge x={centerAxis === 'X' ? 91 : 74} y={centerAxis === 'X' ? 48 : 91} value={2} />
+        <SequenceBadge x={centerAxis === 'X' ? 29 : 74} y={centerAxis === 'X' ? 48 : 91} value={1} />
+        <SequenceBadge x={centerAxis === 'X' ? 91 : 74} y={centerAxis === 'X' ? 48 : 29} value={2} />
       </> : <>
         <path d={horizontal
           ? side === 'negative' ? 'M17 18 H40 V102 H17Z' : 'M80 18 H103 V102 H80Z'
-          : side === 'negative' ? 'M18 17 H102 V40 H18Z' : 'M18 80 H102 V103 H18Z'}
+          : side === 'negative' ? 'M18 80 H102 V103 H18Z' : 'M18 17 H102 V40 H18Z'}
           fill={`url(#probeHatch${id})`} stroke="var(--border-strong)" />
         <path d={horizontal
           ? `M${side === 'negative' ? 40 : 80} 18 V102`
-          : `M18 ${side === 'negative' ? 40 : 80} H102`} stroke="var(--ok)" strokeWidth="1.8" />
+          : `M18 ${schematic.face} H102`} stroke="var(--ok)" strokeWidth="1.8" />
         <TopProbe x={edgeProbeX} y={edgeProbeY} />
         <path d={arrow} stroke="var(--accent)" strokeWidth="2.4" strokeDasharray="4 2" markerEnd={`url(#probe-arrow-${cycle})`} />
-        <circle cx={horizontal ? (side === 'negative' ? 40 : 80) : 60} cy={horizontal ? 60 : (side === 'negative' ? 40 : 80)}
+        <circle cx={horizontal ? schematic.face : 60} cy={horizontal ? 60 : schematic.face}
           r="3.2" fill="var(--surface)" stroke="var(--ok)" strokeWidth="1.5" />
-        <text x={horizontal ? (side === 'negative' ? 20 : 85) : 69} y={horizontal ? 55 : (side === 'negative' ? 32 : 94)}
+        <text x={horizontal ? (side === 'negative' ? 20 : 85) : 69} y={horizontal ? 55 : (side === 'negative' ? 94 : 32)}
           fill="var(--ok)" fontSize="8.5" fontWeight="700">{axis}0</text>
-        <text x={horizontal ? 54 : 72} y={horizontal ? 49 : (side === 'negative' ? 52 : 76)} fill="var(--accent)" fontSize="8" fontWeight="700">
+        <text x={horizontal ? 54 : 72} y={horizontal ? 49 : (side === 'negative' ? 70 : 49)} fill="var(--accent)" fontSize="8" fontWeight="700">
           {axis}{side === 'negative' ? '−' : '+'}
         </text>
       </>}
@@ -371,13 +387,13 @@ function EdgeCenterGraphic({
           <path d="M0 0 L6 3 L0 6Z" fill="var(--text-dim)" />
         </marker>
         <marker id={`ecAxisX-${id}`} markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto">
-          <path d="M0 0 L5 2.5 L0 5Z" fill="#ef4444" />
+          <path d="M0 0 L5 2.5 L0 5Z" fill="var(--danger)" />
         </marker>
         <marker id={`ecAxisY-${id}`} markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto">
-          <path d="M0 0 L5 2.5 L0 5Z" fill="#22c55e" />
+          <path d="M0 0 L5 2.5 L0 5Z" fill="var(--ok)" />
         </marker>
         <marker id={`ecAxisZ-${id}`} markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto">
-          <path d="M0 0 L5 2.5 L0 5Z" fill="#3b82f6" />
+          <path d="M0 0 L5 2.5 L0 5Z" fill="var(--info)" />
         </marker>
         <linearGradient id={`probeMetal${id}`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="var(--surface)" />
@@ -423,8 +439,8 @@ function EdgeCenterGraphic({
       <text x="60" y="110" textAnchor="middle" fill="var(--text-dim)" fontSize="7" fontWeight="700">−{axis} {__uiText("components.ProbePanel.coverage.1", "START")}</text>
 
       {/* Corner axis markers (side view): probe axis horizontal, Z vertical. */}
-      <path d="M12 112 H26" stroke={axis === 'X' ? '#ef4444' : '#22c55e'} strokeWidth="1.2" markerEnd={`url(#ecAxis${axis}-${id})`} />
-      <path d="M12 112 V98" stroke="#3b82f6" strokeWidth="1.2" markerEnd={`url(#ecAxisZ-${id})`} />
+      <path d="M12 112 H26" stroke={axis === 'X' ? 'var(--danger)' : 'var(--ok)'} strokeWidth="1.2" markerEnd={`url(#ecAxis${axis}-${id})`} />
+      <path d="M12 112 V98" stroke="var(--info)" strokeWidth="1.2" markerEnd={`url(#ecAxisZ-${id})`} />
       <text x="30" y="115" fill="var(--text-dim)" fontSize="8">{axis}+</text>
       <text x="2" y="95" fill="var(--text-dim)" fontSize="8">Z+</text>
     </svg>
@@ -469,33 +485,35 @@ function toDisplayInput(value: number, units: 'mm' | 'in', decimals: number) {
   return Number(mmToDisplay(value, units).toFixed(decimals))
 }
 
-export function ProbePanel({ isTablet, embedded = false, workspace = false, onCycleActiveChange }: { isTablet?: boolean; embedded?: boolean; workspace?: boolean; onCycleActiveChange?: (active: boolean) => void }) {
+export function ProbePanel({ isTablet, embedded = false, workspace = false, preferZ = false, onPreferredCycleHandled, onCycleActiveChange }: { isTablet?: boolean; embedded?: boolean; workspace?: boolean; preferZ?: boolean; onPreferredCycleHandled?:()=>void; onCycleActiveChange?: (active: boolean) => void }) {
   const reportedHasProbe = useMachineStore(s => s.controllerSettings.hasProbe)
   const reportedHasToolsetter = useMachineStore(s => s.controllerSettings.hasToolsetter)
   const hasManualATC = useMachineStore(s => s.controllerSettings.hasManualATC === true)
   const hasProbingInput = reportedHasProbe === true || reportedHasToolsetter === true
   const toolsetterOnly = reportedHasProbe !== true && reportedHasToolsetter === true
   const [open, setOpen] = useState(embedded)
-  const [selected, setSelected] = usePersisted<CycleId>('probe.cycle', 'z-surface')
+  const [storedCycle, setSelected] = usePersisted<CycleId>('probe.cycle', 'z-surface')
+  const selected=CYCLES.some(c=>c.id===storedCycle)?storedCycle:'z-surface'
   const [running, setRunning] = useState<RunningCycle | null>(null)
   const [probeHeld, setProbeHeld] = useState(false)
   const [invalidFields, setInvalidFields] = useState<string[]>([])
   const onValidityChange = (label:string,valid:boolean) => setInvalidFields(prev=> valid ? prev.filter(x=>x!==label) : prev.includes(label) ? prev : [...prev,label])
   const [completedCycle, setCompletedCycle] = useState<CycleId | null>(null)
+  const [contact,setContact]=useState<ProbePoint|null>(null)
   const runningRef = useRef<RunningCycle | null>(null)
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const timeoutDurationRef = useRef(90_000)
   const backgroundPausedRef = useRef(false)
   const [message, setMessage] = useState(() => CYCLE_INSTRUCTIONS[selected])
-  const [probeFeed, setProbeFeed] = usePersisted('probe.feed', 100)
-  const [maxTravel, setMaxTravel] = usePersisted('probe.travel', 50)
-  const [retract, setRetract] = usePersisted('probe.retract', 3)
-  const [plateThick, setPlateThick] = usePersisted('probe.plate', 0)
-  const [probeDiameter, setProbeDiameter] = usePersisted('probe.diameter', 4)
+  const [probeFeed, setProbeFeed] = useCycleNumber('probe.feed', 100, workspace, selected)
+  const [maxTravel, setMaxTravel] = useCycleNumber('probe.travel', 50, workspace, selected)
+  const [retract, setRetract] = useCycleNumber('probe.retract', 3, workspace, selected)
+  const [plateThick, setPlateThick] = useCycleNumber('probe.plate', 0, workspace, selected)
+  const [probeDiameter, setProbeDiameter] = useCycleNumber('probe.diameter', 4, workspace, selected)
   // Edge-center probing parameters (persisted in mm)
-  const [edgeWorkSize, setEdgeWorkSize] = usePersisted('probe.edgeWorkSize', 50)
-  const [edgeZLift, setEdgeZLift] = usePersisted('probe.edgeZLift', 5)
-  const [slowFeed, setSlowFeed] = usePersisted('probe.slowFeed', 20)
+  const [edgeWorkSize, setEdgeWorkSize] = useCycleNumber('probe.edgeWorkSize', 50, workspace, selected)
+  const [edgeZLift, setEdgeZLift] = useCycleNumber('probe.edgeZLift', 5, workspace, selected)
+  const [slowFeed, setSlowFeed] = useCycleNumber('probe.slowFeed', 20, workspace, selected)
   const status = useMachineStore(s => s.status)
   const units = useMachineStore(s => s.units)
   const connected = useMachineStore(s => s.connected)
@@ -523,8 +541,11 @@ export function ProbePanel({ isTablet, embedded = false, workspace = false, onCy
     setSelected(cycle)
     setInvalidFields([])
     setCompletedCycle(null)
+    setContact(null)
     setMessage(CYCLE_INSTRUCTIONS[cycle])
   }
+
+  useEffect(()=>{if(preferZ && !runningRef.current){selectCycle('z-surface');onPreferredCycleHandled?.()}},[preferZ])
 
   useEffect(() => {
     if (toolsetterOnly && selected !== 'z-surface' && !runningRef.current) {
@@ -590,7 +611,7 @@ export function ProbePanel({ isTablet, embedded = false, workspace = false, onCy
     } else {
       sendRaw('G90')
       const featureCenter = runningRef.current?.id === 'bore-center' || runningRef.current?.id === 'rectangle-center'
-      finish(featureCenter
+      finish(workspace ? __uiText('components.ProbePanel.contact_center.1','Center contacts reported. Position and offset commands sent; verify the resulting work zero.') : featureCenter
         ? __uiText("components.ProbePanel.late_coverage.1", "Feature center found and X/Y work zero set.")
         : `${axis} center found and ${axis} work zero set.`, true)
     }
@@ -640,6 +661,7 @@ export function ProbePanel({ isTablet, embedded = false, workspace = false, onCy
 
     const point = parseProbePoint(line)
     if (!point) return
+    if(workspace)setContact(point)
     const radius = probeDiameter / 2
 
     if (active.id === 'z-surface') {
@@ -647,7 +669,7 @@ export function ProbePanel({ isTablet, embedded = false, workspace = false, onCy
       sendRaw(`G21 G91 G0 Z${number(retract)}`)
       sendRaw('G90')
       const referenceRegistered = !hasManualATC || completeReferenceSetup()
-      finish(hasManualATC && referenceRegistered
+      finish(workspace ? __uiText('components.ProbePanel.contact_z.1','Z contact reported. Offset and retract commands sent; verify the resulting work zero.') : hasManualATC && referenceRegistered
         ? 'Z surface captured and the installed tool is now the tool-change reference.'
         : hasManualATC
           ? 'Z surface captured, but the tool-change reference could not be registered.'
@@ -663,7 +685,7 @@ export function ProbePanel({ isTablet, embedded = false, workspace = false, onCy
       sendRaw(`G10 L20 P0 ${axis}${number(compensatedCoordinate)}`)
       sendRaw(`G21 G91 G0 ${moveWord(axis, side === 'negative' ? 'positive' : 'negative', retract)}`)
       sendRaw('G90')
-      finish(formatUi(__uiText("components.ProbePanel.template_coverage.5", "{v0}{v1} edge captured with probe-radius compensation."), { v0: axis, v1: side === 'negative' ? '−' : '+' }))
+      finish(workspace ? __uiText('components.ProbePanel.contact_edge.1','Edge contact reported. Compensation and retract commands sent; verify work zero.') : formatUi(__uiText("components.ProbePanel.template_coverage.5", "{v0}{v1} edge captured with probe-radius compensation."), { v0: axis, v1: side === 'negative' ? '−' : '+' }))
       return
     }
 
@@ -745,7 +767,7 @@ export function ProbePanel({ isTablet, embedded = false, workspace = false, onCy
     const second = axisValue(point, axis)
     const bothAxes = active.id === 'bore-center' || active.id === 'rectangle-center'
     finishAxisCenter(axis, active.first!, second, bothAxes && axis === 'X')
-  }), [completeReferenceSetup, hasManualATC, maxTravel, edgeWorkSize, edgeZLift, slowFeed, plateThick, probeDiameter, probeFeed, retract])
+  }), [workspace, completeReferenceSetup, hasManualATC, maxTravel, edgeWorkSize, edgeZLift, slowFeed, plateThick, probeDiameter, probeFeed, retract])
 
   useEffect(() => onSoftReset(() => {
     if (!runningRef.current) return
@@ -780,9 +802,12 @@ export function ProbePanel({ isTablet, embedded = false, workspace = false, onCy
   function runProbe() {
     if (workspace && invalidFields.length) { setMessage(__uiText('components.ProbePanel.workspace_invalid.1','Correct the highlighted parameters before probing.')); return }
     if (workspace && useMachineStore.getState().status.pinState.includes('P')) { setMessage(__uiText('components.ProbePanel.workspace_clear_input.1','Release the probe input before starting.')); return }
+    const machine=useMachineStore.getState()
+    if (workspace && !workspaceMotionPermissions({connected:machine.connected,statusReceived:machine.statusReceived,state:machine.status.state,resetting:machine.controllerResetPending,starting:false,jobTracked:!!useGCodeStore.getState().trackedJob,senderBusy:['streaming','paused','draining'].includes(useGCodeSenderStore.getState().phase),atcBusy:useManualAtcStore.getState().phase!=='idle',sdFilename:machine.status.sdFilename}).position) return
     if (!canProbe || running || (toolsetterOnly && selected !== 'z-surface')
       || probeFeed <= 0 || maxTravel <= 0 || retract <= 0) return
     setCompletedCycle(null)
+    setContact(null)
     if (selected === 'z-surface' && hasManualATC && !resetToolReference()) {
       setMessage(__uiText("components.ProbePanel.notice.5", "Could not reset the tool-change reference before probing."))
       return
@@ -876,7 +901,7 @@ export function ProbePanel({ isTablet, embedded = false, workspace = false, onCy
             <optgroup label={__uiText("components.ProbePanel.single_surface.1.fig08_1", "Single surface")}>{CYCLES.filter(c=>c.group==='edge').map(c=><option key={c.id} value={c.id} disabled={toolsetterOnly && c.id!=='z-surface'}>{c.label}</option>)}</optgroup>
             <optgroup label={__uiText("components.ProbePanel.center_finding.1.fig08_1", "Center finding")}>{CYCLES.filter(c=>c.group==='center').map(c=><option key={c.id} value={c.id} disabled={toolsetterOnly}>{c.label}</option>)}</optgroup>
           </select></label>
-          <div className="ds-probe-signal"><span>{__uiText('components.ProbePanel.workspace_input.1','Probe input')}</span><strong className={statusReceived && status.pinState.includes('P') ? 'ds-status-warning' : ''}>{!connected || !statusReceived ? '—' : status.pinState.includes('P') ? __uiText('components.ProbePanel.workspace_triggered.1','Triggered') : __uiText('components.ProbePanel.workspace_inactive.1','Inactive')}</strong></div>
+          <div className="ds-probe-signal"><span>{__uiText('components.ProbePanel.workspace_input.1','Probe input')}</span><strong className={connected && statusReceived ? status.pinState.includes('P') ? 'ds-status-warning ds-probe-triggered' : 'ds-probe-clear' : ''}>{!connected || !statusReceived ? '—' : status.pinState.includes('P') ? __uiText('components.ProbePanel.workspace_triggered.1','Triggered') : __uiText('components.ProbePanel.workspace_inactive.1','Inactive')}</strong></div>
         </div> : <>
         <div>
           <div className="text-[13px] font-bold uppercase tracking-[.12em] text-text-dim mb-2">{__uiText("components.ProbePanel.single_surface.1", "Single surface")}</div>
@@ -919,6 +944,10 @@ export function ProbePanel({ isTablet, embedded = false, workspace = false, onCy
                 cycleCompleted={completedCycle === selected}
               />
             )}
+            {workspace && <div className="ds-probe-dimension">
+              {isEdgeCenter ? <><span>{__uiText('components.ProbePanel.work_size_fig09.1','Work size')} <b>{toDisplayInput(edgeWorkSize,units,3)} {units}</b></span><span>{__uiText('components.ProbePanel.lift_fig09.1','Z lift')} <b>{toDisplayInput(edgeZLift,units,3)} {units}</b></span></> : <span>{usesDiameter ? __uiText('components.ProbePanel.diameter_fig09.1','Probe diameter') : __uiText('components.ProbePanel.plate_fig09.1','Plate')} <b>{toDisplayInput(usesDiameter?probeDiameter:plateThick,units,3)} {units}</b></span>}
+              <span>{__uiText('components.ProbePanel.max_travel_fig09.1','Travel limit')} <b>{toDisplayInput(maxTravel,units,3)} {units}</b></span>
+            </div>}
           </div>
           <fieldset key={workspace ? selected+units : 'params'} disabled={!!running} className={workspace ? 'ds-probe-fields' : `rounded-md border border-border bg-elevated/30 p-3 ${isTablet ? 'space-y-4' : 'space-y-2'}`}>
             <ParamRow isTablet={isTablet} workspace={workspace} onValidityChange={onValidityChange} label={__uiText("components.ProbePanel.prop_label.1", "Probe feed")} value={toDisplayInput(probeFeed, units, units === 'in' ? 2 : 0)}
@@ -944,7 +973,7 @@ export function ProbePanel({ isTablet, embedded = false, workspace = false, onCy
 
         <div className={`flex items-center gap-3 rounded-md border px-3 py-2 ${running ? 'border-warn/40 bg-warn/5 text-warn' : 'border-border bg-elevated/20 text-text-muted'}`}>
           {running ? <CircleDot className="shrink-0" size={18} /> : <Crosshair className="shrink-0" size={18} />}
-          <span className={`${isTablet ? 'text-xl' : 'text-base'} flex-1`}>{workspace && invalidFields.length ? __uiText('components.ProbePanel.workspace_invalid.1.fig08_2','Correct the highlighted parameters before probing.') : workspace && !running && statusReceived && status.pinState.includes('P') ? __uiText('components.ProbePanel.workspace_clear_input.2','Release the probe input before starting.') : message}</span>
+          <span className={`${isTablet ? 'text-xl' : 'text-base'} flex-1`}>{workspace && invalidFields.length ? __uiText('components.ProbePanel.workspace_invalid.1.fig08_2','Correct the highlighted parameters before probing.') : workspace && !running && statusReceived && status.pinState.includes('P') ? __uiText('components.ProbePanel.workspace_clear_input.2','Release the probe input before starting.') : message}{workspace && contact && <small className="ds-probe-contact">{__uiText('components.ProbePanel.last_contact.1','Last reported contact')}: X {toDisplayInput(contact.x,units,3)} · Y {toDisplayInput(contact.y,units,3)} · Z {toDisplayInput(contact.z,units,3)} {units}</small>}</span>
         </div>
 
         <div className="flex gap-2">

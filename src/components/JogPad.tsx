@@ -2,6 +2,9 @@ import { uiText as __uiText, formatUi } from '../lib/i18n'
 import { useState, useCallback, useEffect, useRef } from 'react'
 import { RotateCcw, Play, Square, ArrowLeft } from 'lucide-react'
 import { useMachineStore } from '../store'
+import { useGCodeStore } from '../store/gcode'
+import { isActiveStreamPhase,useGCodeSenderStore } from '../store/gcodeSender'
+import { useManualAtcStore } from '../store/manualAtc'
 import { buildLimitedFeedPresets, getJogFeedMax, loadPersistedJogFeed } from '../lib/jog'
 import { sendRaw, sendRealtime } from '../lib/ws'
 import { sendControlLine } from '../lib/macros'
@@ -115,7 +118,7 @@ function withFineStep(steps: readonly number[], units: Units, fine: boolean): re
   return steps.map(step => step === 0.1 ? 0.01 : step)
 }
 
-function FineJogButton({ fine, onToggle, className }: { fine: boolean; onToggle: () => void; className: string }) {
+function FineJogButton({ fine, onToggle, className, workspace=false }: { fine: boolean; onToggle: () => void; className: string; workspace?:boolean }) {
   return (
     <button
       type="button"
@@ -128,7 +131,7 @@ function FineJogButton({ fine, onToggle, className }: { fine: boolean; onToggle:
           : 'text-text-muted hover:text-text-primary'
       }`}
     >
-      {__uiText("components.JogPad.fine.1", "Fine")}
+      {workspace ? __uiText("components.JogPad.fine_fig09.1", "Fine 0.01") : __uiText("components.JogPad.fine.1", "Fine")}
     </button>
   )
 }
@@ -1261,7 +1264,12 @@ export function SpindlePanel({ className, isTablet, workspace = false }: { class
   const status = useMachineStore(s => s.status)
   const controllerSettings = useMachineStore(s => s.controllerSettings)
   const live = useMachineStore(s=>s.connected && s.statusReceived)
-  const canOperate = !workspace || (live && status.state === 'Idle' && !status.sdFilename)
+  const trackedJob=useGCodeStore(s=>!!s.trackedJob)
+  const sending=useGCodeSenderStore(s=>isActiveStreamPhase(s.phase))
+  const atcBusy=useManualAtcStore(s=>s.phase!=='idle')
+  const starting=useControllerJobStarting()
+  const resetting=useMachineStore(s=>s.controllerResetPending)
+  const canOperate = !workspace || (live && status.state === 'Idle' && !status.sdFilename && !trackedJob && !sending && !atcBusy && !starting && !resetting)
   const spindleMin = controllerSettings.spindleMin ?? 0
   const spindleMax = controllerSettings.spindleMax
   const laserMode = controllerSettings.laserMode === true
@@ -1505,7 +1513,10 @@ export function TabletJogPad({
   }, [abcFeedMax])
 
   const jobActive = status.state === 'Run' || status.state === 'Hold' || controllerJobStarting || controllerResetPending
-  const canJog = connected && (!workspace || statusReceived) && (status.state === 'Idle' || status.state === 'Jog') && !controllerJobStarting && !controllerResetPending
+  const trackedJob=useGCodeStore(s=>!!s.trackedJob)
+  const sending=useGCodeSenderStore(s=>isActiveStreamPhase(s.phase))
+  const atcBusy=useManualAtcStore(s=>s.phase!=='idle')
+  const canJog = connected && (!workspace || (statusReceived && !trackedJob && !sending && !atcBusy && !status.sdFilename)) && (status.state === 'Idle' || status.state === 'Jog') && !controllerJobStarting && !controllerResetPending
   const jobRunning = useJobRunningWithLinger(jobActive)
   const jogDisabled = !canJog || jobRunning
   const jogControlsRef = useRef<HTMLDivElement>(null)
@@ -1564,6 +1575,7 @@ export function TabletJogPad({
       <div className="panel-header flex flex-col items-stretch !gap-0 shrink-0 !p-0 border-b border-border">
         <div className={`flex items-center justify-between gap-2 px-2 py-1 border-b border-border font-bold tracking-wider break-words [overflow-wrap:anywhere] ${topBand ? 'text-sm' : 'text-xs sm:text-base'}`}>
           {workspace ? <span>{continuous ? __uiText('components.JogPad.workspace_hold.1','Continuous · hold to move') : __uiText('components.JogPad.workspace_step.1','Step · tap to move')} <span className="font-mono text-text-muted">{continuous ? '' : stepSize+' '+units}</span></span> : __uiText("components.JogPad.coverage.1", "JOG")}
+          {workspace && !continuous && units==='mm' && <FineJogButton fine={fineJog} onToggle={toggleFineJog} workspace className="ds-fine-toggle"/>}
           {onSwitchStyle && (
             <button
               onClick={onSwitchStyle}
@@ -1630,7 +1642,7 @@ export function TabletJogPad({
             </button>
           )}
           <div className={jogClusterClass}>
-            {!continuous && units === 'mm'
+            {!workspace && !continuous && units === 'mm'
               ? <FineJogButton fine={fineJog} onToggle={toggleFineJog} className="jog-cluster-btn jog-cluster-btn--fine" />
               : <div aria-hidden="true" />}
             <button {...tabletJogPointerHandlers(startYp, stopYp, continuous)} className="jog-cluster-btn text-ok">Y+</button>
@@ -1666,7 +1678,7 @@ export function TabletJogPad({
             <button key={group} onClick={() => openFeedModal(group)}
               className={`flex flex-wrap items-center justify-between gap-x-2 px-3 py-2 hover:bg-accent/5 transition-colors ${topBand ? 'text-sm' : 'text-base'}`}
               aria-label={formatUi(__uiText("components.JogPad.dynamic.3", "Set {v0} feedrate"), { v0: group.toUpperCase() })}>
-              <span className="font-bold text-text-muted">{group.toUpperCase()}</span>
+              <span className="font-bold text-text-muted">{group.toUpperCase()}{workspace && <small> {__uiText("components.JogPad.jog_feed_fig09.1","feed")}</small>}</span>
               <span className="font-mono text-text-primary">{formatDisplayNumber(group === 'abc' ? feed : mmToDisplay(feed, units), 0)}</span>
               <span className="jog-feed-unit text-right text-xs text-text-dim">{group === 'abc' ? 'mm/min' : feedUnitLabel(units)}</span>
             </button>
