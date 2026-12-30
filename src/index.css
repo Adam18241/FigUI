@@ -1349,3 +1349,25 @@ textarea {
 .ds-left,.ds-main { display:flex; flex-direction:column; gap:8px; min-width:0; min-height:0; overflow:auto; }
 .ds-panel { flex:1; min-height:0; min-width:0; overflow:auto; }
 .ds-workspace input,.ds-workspace textarea,.ds-workspace [contenteditable=true] { user-select:text; }
+
+/* FIG-04A: compact readouts, aligned panel edges and flex-owned content sizing. */
+.ds-workspace { padding: 8px max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+.ds-primary { padding: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 5px; }
+.ds-primary button { min-height: 48px; font-size: 15px; letter-spacing: .035em; text-transform: uppercase; }
+.ds-primary button[aria-pressed=true] { box-shadow: inset 0 -3px var(--accent); }
+.ds-subtabs button { min-height: 44px; font-size: 14px; }
+.ds-content { grid-template-columns: minmax(0, 40%) minmax(0, 1fr); }
+.ds-left { overflow-y: auto; overflow-x: hidden; }
+.ds-left > * { flex-shrink: 0; min-width: 0; }
+.ds-main { overflow: hidden; }
+.ds-panel { display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; }
+.ds-panel > * { min-width: 0; }
+.ds-panel--viewer, .ds-panel--jog { overflow: hidden; }
+.ds-panel--viewer > .panel, .ds-panel--jog > .tablet-jog-pad { flex: 1; min-height: 0; }
+.ds-panel--files > *, .ds-panel--terminal > * { flex: 1; min-height: 0; }
+.ds-overrides { flex: 1; }
+.ds-workspace .panel-header { min-width: 0; }
+.darkscreen-dark .ds-workspace .bg-accent.text-white { color: #111519; }
+.ds-workspace button { -webkit-user-drag: none; }
+.ds-workspace input, .ds-workspace textarea, .ds-workspace [contenteditable=true] { -webkit-user-select: text; }
+@media (min-width: 1250px) { .ds-content { grid-template-columns: minmax(0, 36%) minmax(0, 1fr); } }
