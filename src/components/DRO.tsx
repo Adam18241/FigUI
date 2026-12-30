@@ -378,7 +378,7 @@ export function DRO({
                   aria-haspopup="dialog"
                   title={formatUi(__uiText("components.DRO.dynamic.2", "Set or go to {v0} work position"), { v0: ax })}
                   className={`text-right font-mono tabular-nums tracking-tight min-w-0 overflow-hidden rounded-sm hover:bg-elevated disabled:hover:bg-transparent ${tabletCoordBothSize}`}
-                  style={{ fontWeight: 300, lineHeight: 1.2, color: 'var(--text-primary)' }}
+                  style={{ fontWeight: 300, lineHeight: 1.2, color: 'var(--dro-color, var(--text-primary))' }}
                 >
                   {formatAxisCoord(wCoords[ax], ax, units)}
                 </button>
@@ -402,7 +402,7 @@ export function DRO({
                 aria-haspopup="dialog"
                 title={positionMode === 'WPos' ? formatUi(__uiText("components.DRO.dynamic.5", "Set or go to {v0} work position"), { v0: ax }) : formatUi(__uiText("components.DRO.dynamic.11", "Go to {v0} machine position"), { v0: ax })}
                 className={`flex-1 text-right font-mono tabular-nums tracking-tight rounded-sm hover:bg-elevated disabled:hover:bg-transparent ${tabletCoordSingleSize}`}
-                style={{ fontWeight: 300, lineHeight: 1.2, color: 'var(--text-primary)' }}
+                style={{ fontWeight: 300, lineHeight: 1.2, color: 'var(--dro-color, var(--text-primary))' }}
               >
                 {formatAxisCoord(coordValues[ax], ax, units)}
               </button>
