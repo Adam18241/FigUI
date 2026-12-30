@@ -462,7 +462,7 @@ export function prefetchInternalFiles() {
   return _internalPrefetch;
 }
 
-export function FileManager({ isTablet }: { isTablet?: boolean }) {
+export function FileManager({ isTablet, workspace = false }: { isTablet?: boolean; workspace?: boolean }) {
   const resourcesReady = useControllerResourcesReady();
   const espInfo = useMachineStore((s) => s.espInfo);
   const machineState = useMachineStore((s) => s.status.state);
@@ -507,6 +507,7 @@ export function FileManager({ isTablet }: { isTablet?: boolean }) {
   const [deletingSelected, setDeletingSelected] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
+  const [filePage, setFilePage] = useState(0);
   const fileListRef = useRef<HTMLDivElement>(null);
   const uploadedRowRef = useRef<HTMLDivElement>(null);
 
@@ -976,6 +977,11 @@ export function FileManager({ isTablet }: { isTablet?: boolean }) {
         if (a.isDir !== b.isDir) return a.isDir ? -1 : 1;
         return a.name.localeCompare(b.name);
       }) ?? [];
+  const pageSize = 5;
+  const pageCount = Math.max(1, Math.ceil(visibleEntries.length / pageSize));
+  const currentPage = Math.min(filePage, pageCount - 1);
+  const displayedEntries = workspace ? visibleEntries.slice(currentPage * pageSize, (currentPage + 1) * pageSize) : visibleEntries;
+  useEffect(() => { setFilePage(0); }, [fs, path, search]);
   const selectedEntries =
     result?.files.filter((entry) => selectedNames.has(entry.name)) ?? [];
   const allVisibleSelected =
@@ -1049,7 +1055,7 @@ export function FileManager({ isTablet }: { isTablet?: boolean }) {
   }
 
   return (
-    <div className="flex flex-col h-full">
+    <div className={`flex flex-col h-full ${workspace ? "panel ds-files" : ""}`}>
       <div className="flex border-b border-border shrink-0">
         {(
           [
@@ -1386,7 +1392,7 @@ export function FileManager({ isTablet }: { isTablet?: boolean }) {
           </button>
         )}
 
-        {visibleEntries.map((entry) => (
+        {displayedEntries.map((entry) => (
           <div
             key={entry.name}
             ref={
@@ -1433,6 +1439,13 @@ export function FileManager({ isTablet }: { isTablet?: boolean }) {
         )}
       </div>
 
+      {workspace && result && pageCount > 1 && (
+        <div className="ds-file-pages">
+          <button className="btn btn-ghost" disabled={currentPage === 0} onClick={() => setFilePage(currentPage - 1)} aria-label="Previous page">‹</button>
+          <span className="font-mono" aria-live="polite">{currentPage + 1} / {pageCount}</span>
+          <button className="btn btn-ghost" disabled={currentPage + 1 >= pageCount} onClick={() => setFilePage(currentPage + 1)} aria-label="Next page">›</button>
+        </div>
+      )}
       {result && (
         <div className="border-t border-border px-3 py-2 flex items-center gap-2 text-base text-text-muted">
           <HardDrive size={12} />
