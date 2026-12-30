@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useMachineStore } from '../store'
 import { uiText as __uiText } from '../lib/i18n'
 import { buildFullTabletTabs, type TabletTabId } from '../lib/tabletTabs'
@@ -23,6 +24,9 @@ export function DarkScreenWorkspace({ tab, setTab, onSetup, onLaunchPanel }: {
   const hasTools = settings.hasManualATC === true
   const tabs = buildFullTabletTabs(hasProbe, Boolean(settings.spindleMax), hasTools)
   const label = (id: TabletTabId) => tabs.find(t => t.id === id)?.label ?? id
+  useEffect(() => {
+    if (tab !== 'jog' && !tabs.some(t => t.id === tab)) setTab('viewer')
+  }, [tab, hasProbe, hasTools, settings.spindleMax, setTab])
   const group = ['files', 'macros', 'terminal', 'plugins'].includes(tab) ? 'files'
     : ['tooling', 'spindle', 'overrides'].includes(tab) ? 'tooling' : tab
   const primary = [
@@ -35,16 +39,16 @@ export function DarkScreenWorkspace({ tab, setTab, onSetup, onLaunchPanel }: {
   const original = () => setLayoutMode('tablet')
   return (
     <div className="ds-workspace">
-      <nav className="ds-tabs">
+      <nav className="ds-tabs ds-primary">
         {primary.map(item => <button key={item.id} aria-pressed={group === item.id}
           onClick={() => setTab(item.id === 'tooling' && !hasTools ? 'overrides' : item.id)}>{item.label}</button>)}
         <button onClick={onSetup}>{__uiText("components.DarkScreenWorkspace.setup.1", "Setup")}</button>
       </nav>
-      <div className="ds-content">
+      <div className={`ds-content ds-content--${group}`}>
         <aside className="ds-left">
-          <DRO isTablet />
+          <DRO isTablet layout="workspace" />
           {tab !== 'viewer' && <JobControl />}
-          {tab === 'viewer' && <OverridesPanel isTablet />}
+          {tab === 'viewer' && <OverridesPanel className="panel ds-overrides" isTablet />}
         </aside>
         <section className="ds-main">
           {group === 'files' && <nav className="ds-tabs ds-subtabs">
@@ -55,15 +59,15 @@ export function DarkScreenWorkspace({ tab, setTab, onSetup, onLaunchPanel }: {
             {tabs.filter(t => ['tooling', 'spindle', 'overrides'].includes(t.id)).map(t =>
               <button key={t.id} aria-pressed={tab === t.id} onClick={() => setTab(t.id)}>{t.label}</button>)}
           </nav>}
-          <div className="ds-panel" key={tab}>
-            {tab === 'viewer' && <GCodeViewer isTablet className="h-full min-h-0" />}
+          <div className={`ds-panel ds-panel--${tab}`} key={tab}>
+            {tab === 'viewer' && <GCodeViewer isTablet className="flex-1 min-h-0" />}
             {tab === 'jog' && <TabletJogPad />}
             {tab === 'files' && <FileManager isTablet />}
             {tab === 'macros' && <Macros isTablet />}
             {tab === 'terminal' && <Terminal />}
             {tab === 'plugins' && <PluginLauncher isTablet onLaunchPanel={onLaunchPanel} activeLayout="tablet" />}
-            {tab === 'spindle' && <SpindlePanel isTablet />}
-            {tab === 'overrides' && <OverridesPanel isTablet />}
+            {tab === 'spindle' && <SpindlePanel className="panel" isTablet />}
+            {tab === 'overrides' && <OverridesPanel className="panel" isTablet />}
             {(tab === 'probing' || tab === 'tooling') && <div className="panel p-4 flex flex-col gap-3">
               <p>{__uiText("components.DarkScreenWorkspace.original_notice.1", "Use the original tablet layout for this operation until workspace lifecycle validation is complete.")}</p>
               <button className="btn btn-primary" onClick={original}>{__uiText("components.DarkScreenWorkspace.original.1", "Original tablet layout")}</button>
