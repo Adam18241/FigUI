@@ -8,6 +8,7 @@ import { translateJsx } from './scripts/translate-jsx.mjs'
 import { enabledLanguages } from './scripts/languages.mjs'
 
 const mangleReservedPrefixes = [
+  'ds-',
   'btn-',
   'hl-',
   'resize-handle',
