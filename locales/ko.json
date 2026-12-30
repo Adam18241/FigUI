@@ -372,6 +372,7 @@
   "components.SettingsPanel.light.1": "밝게",
   "components.SettingsPanel.dark.1": "어두운",
   "components.SettingsPanel.midnight.1": "자정",
+  "components.SettingsPanel.darkscreen.1": "DarkScreen",
   "components.SettingsPanel.loading_settings.1": "설정 로드 중…",
   "components.SettingsPanel.no_settings_match.1": "일치하는 설정이 없습니다.",
   "components.SingleBlockControl.single_block.1": "싱글 블록",
