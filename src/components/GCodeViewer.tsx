@@ -1481,6 +1481,7 @@ function drawToolPosition(
 }
 
 interface Props {
+  workspace?: boolean
   className?: string
   isTablet?: boolean
   showOverrides?: boolean
@@ -1769,7 +1770,7 @@ function CameraPanel({ streamUrl, onSave }: { streamUrl: string, onSave: (url: s
   )
 }
 
-export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSignal }: Props) {
+export function GCodeViewer({ className, isTablet, workspace = false, showOverrides, fitToViewSignal }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const webglCanvasRef = useRef<HTMLCanvasElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
@@ -2505,6 +2506,7 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
     doorPhase: s.status.doorPhase,
   })))
   const connected = useMachineStore(s => s.connected)
+  const statusReceived = useMachineStore(s => s.statusReceived)
   const controllerResetPending = useMachineStore(s => s.controllerResetPending)
   const controllerSettings = useMachineStore(s => s.controllerSettings)
   const units = useMachineStore(s => s.units)
@@ -3769,7 +3771,7 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
   const showEmptyFilePicker = !model && !loading && viewerPanelMode !== 'camera'
   const layout = VIEWER_LAYOUTS[viewerPanelMode]
   const LayoutIcon = layout.Icon
-  const toolbarButtonClass = `inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md px-2 text-sm font-medium text-text-muted transition-colors hover:bg-elevated hover:text-text-primary ${isTablet ? 'min-h-10' : 'min-h-8'}`
+  const toolbarButtonClass = `inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md px-2 text-sm font-medium text-text-muted transition-colors hover:bg-elevated hover:text-text-primary ${workspace ? 'min-h-11' : isTablet ? 'min-h-10' : 'min-h-8'}`
   const viewOptionsLabel = __uiText("components.GCodeViewer.view_options.1", "View options")
   const preparing3D = __uiText("components.GCodeViewer.3d_preview_is_still_being_prepared.1", "3D preview is still being prepared")
   const toggle3DLabel = __uiText("components.GCodeViewer.toggle_3d_view.1", "Toggle 3D view")
@@ -4632,7 +4634,7 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
                   startTrackedJob('controller')
                 }
               }}
-              disabled={(!loadedPath && !isLocalFile) || !connected || status.state !== 'Idle' || isViewerStartBlocked}
+              disabled={(!loadedPath && !isLocalFile) || !connected || (workspace && !statusReceived) || status.state !== 'Idle' || isViewerStartBlocked}
               title={isViewerStartBlocked
                 ? controllerResetPending
                   ? __uiText("components.GCodeViewer.controller_is_resetting_after_the_a.1", "Controller is resetting after the abort")
@@ -4644,7 +4646,7 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
                 : isLocalFile ? __uiText("components.GCodeViewer.stream_this_local_file_to_fluidnc.1", "Stream this local file to FluidNC") : __uiText("components.GCodeViewer.start_job_from_loaded_controller_fi.1", "Start job from loaded controller file")}
             >
               <Play size={isTablet ? 18 : 14} />
-              {__uiText("components.GCodeViewer.start.1", "Start")}
+              {workspace ? __uiText("components.GCodeViewer.cycle_start.1", "Cycle start") : __uiText("components.GCodeViewer.start.1", "Start")}
             </button>
           )}
           {isJobRunning && (
@@ -4698,13 +4700,13 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
         </div>
         </div>
         <SingleBlockNotice unavailable={senderActive || (isLocalFile && !machineJobActive)} />
-        {isTablet && (
+        {isTablet && (!workspace || restoredFromCache || restartSource || isLargeProgressOverlayDisabled || isProcessing3D) && (
           <div className="flex items-center gap-2 min-w-0 pt-1 border-t border-border">
             {fileName ? (
               <>
-                <span className="text-text-primary font-mono normal-case tracking-normal font-normal truncate text-base">
+                {!workspace && <span className="text-text-primary font-mono normal-case tracking-normal font-normal truncate text-base">
                   {fileName}
-                </span>
+                </span>}
                 {restoredFromCache && <span className="tag normal-case tracking-normal" title={__uiText("components.GCodeViewer.preview_restored_from_this_browser_.2", "Preview restored from this browser's saved copy")}>{__uiText("components.GCodeViewer.cached.2", "Cached")}</span>}
                 {restartSource && (
                   <span className="px-1.5 py-0.5 rounded text-sm font-semibold text-accent bg-accent/10 border border-accent/25 shrink-0">
@@ -4713,7 +4715,7 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
                 )}
               </>
             ) : (
-              <span className="text-text-dim text-base">{__uiText("components.GCodeViewer.no_file_loaded.2", "No file loaded")}</span>
+              !workspace && <span className="text-text-dim text-base">{__uiText("components.GCodeViewer.no_file_loaded.2", "No file loaded")}</span>
             )}
             {isLargeProgressOverlayDisabled && (
               <span
@@ -4904,3 +4906,4 @@ export function GCodeViewer({ className, isTablet, showOverrides, fitToViewSigna
     </div>
   )
 }
+

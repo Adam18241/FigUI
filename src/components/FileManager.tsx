@@ -1,3 +1,5 @@
+import { WorkspacePager, useWorkspaceCapacity } from './WorkspacePager'
+import { workspacePage } from '../lib/workspaceUi'
 import { uiText as __uiText, formatUi, uiPlural as __uiPlural } from '../lib/i18n'
 import { useState, useEffect, useRef, useCallback } from "react";
 import { canLoadControllerResources, useControllerResourcesReady } from "../lib/controllerResources";
@@ -74,6 +76,7 @@ interface FileRowProps {
   onRefresh: () => void;
   onEdit: (fullPath: string, filename: string) => void;
   isTablet?: boolean;
+  workspace?: boolean;
 }
 
 function FileRow({
@@ -90,6 +93,7 @@ function FileRow({
   onRefresh,
   onEdit,
   isTablet,
+  workspace,
 }: FileRowProps) {
   const [deleting, setDeleting] = useState(false);
   const [downloading, setDownloading] = useState(false);
@@ -168,6 +172,7 @@ function FileRow({
   }
 
   function handleGcodeLoad() {
+    if (!canLoadGcode) return;
     setShowMenu(false);
     window.dispatchEvent(new CustomEvent("gcode:load", { detail: fullName }));
   }
@@ -195,7 +200,7 @@ function FileRow({
   return (
     <>
       <div
-        className={`flex items-center gap-2 px-3 ${isTablet ? "py-3" : "py-2"} hover:bg-elevated group transition-colors ${
+        className={`flex items-center gap-2 px-3 ${workspace ? "ds-file-row" : isTablet ? "py-3" : "py-2"} hover:bg-elevated group transition-colors ${
           selectionMode && selected ? "bg-accent/10" : ""
         }`}
       >
@@ -276,6 +281,8 @@ function FileRow({
           </span>
         )}
 
+        {!renaming && workspace && !selectionMode && !entry.isDir && isGcode(entry.name) && <button className="btn btn-ghost ds-file-load" disabled={!canLoadGcode} onClick={handleGcodeLoad}>{__uiText("components.FileManager.workspace_load.1","Load")}</button>}
+        {!renaming && workspace && <button className="ds-file-action" aria-label={entry.name} onClick={handleTap}>{entry.isDir ? '›' : '⋯'}</button>}
         {!renaming && isTablet && !entry.isDir && (
           <span className="shrink-0 text-base text-text-dim font-mono text-right whitespace-nowrap">
             {fmtSize(entry.size)}
@@ -977,10 +984,14 @@ export function FileManager({ isTablet, workspace = false }: { isTablet?: boolea
         if (a.isDir !== b.isDir) return a.isDir ? -1 : 1;
         return a.name.localeCompare(b.name);
       }) ?? [];
-  const pageSize = 5;
-  const pageCount = Math.max(1, Math.ceil(visibleEntries.length / pageSize));
-  const currentPage = Math.min(filePage, pageCount - 1);
-  const displayedEntries = workspace ? visibleEntries.slice(currentPage * pageSize, (currentPage + 1) * pageSize) : visibleEntries;
+  const pageSize = useWorkspaceCapacity(fileListRef, workspace, 49, (path !== root ? 46 : 0) + (error ? 70 : 0), 12, 3);
+  const page = workspacePage(visibleEntries.length,filePage,pageSize);
+  const displayedEntries = workspace ? visibleEntries.slice(page.start,page.end) : visibleEntries;
+  useEffect(()=>{
+    if (!workspace || !highlightedUpload || highlightedUpload.fs!==fs || highlightedUpload.path!==path) return;
+    const idx=visibleEntries.findIndex(e=>e.name===highlightedUpload.name);
+    if(idx>=0) setFilePage(Math.floor(idx/pageSize));
+  },[workspace,highlightedUpload,fs,path,pageSize,visibleEntries.length]);
   useEffect(() => { setFilePage(0); }, [fs, path, search]);
   const selectedEntries =
     result?.files.filter((entry) => selectedNames.has(entry.name)) ?? [];
@@ -1333,7 +1344,7 @@ export function FileManager({ isTablet, workspace = false }: { isTablet?: boolea
 
       <div
         ref={fileListRef}
-        className="flex-1 overflow-y-auto min-h-0 relative"
+        className={workspace ? "ds-file-list flex-1 min-h-0 relative" : "flex-1 overflow-y-auto min-h-0 relative"}
         onDragOver={(e) => {
           e.preventDefault();
           setDragOver(true);
@@ -1412,6 +1423,7 @@ export function FileManager({ isTablet, workspace = false }: { isTablet?: boolea
           >
             <FileRow
               isTablet={isTablet}
+              workspace={workspace}
               entry={entry}
               path={path}
               fs={fs}
@@ -1439,13 +1451,7 @@ export function FileManager({ isTablet, workspace = false }: { isTablet?: boolea
         )}
       </div>
 
-      {workspace && result && pageCount > 1 && (
-        <div className="ds-file-pages">
-          <button className="btn btn-ghost" disabled={currentPage === 0} onClick={() => setFilePage(currentPage - 1)} aria-label={__uiText("components.FileManager.previous_page.1", "Previous page")}>‹</button>
-          <span className="font-mono" aria-live="polite">{currentPage + 1} / {pageCount}</span>
-          <button className="btn btn-ghost" disabled={currentPage + 1 >= pageCount} onClick={() => setFilePage(currentPage + 1)} aria-label={__uiText("components.FileManager.next_page.1", "Next page")}>›</button>
-        </div>
-      )}
+      {workspace && result && <WorkspacePager total={visibleEntries.length} page={filePage} capacity={pageSize} onPage={setFilePage}/>}
       {result && (
         <div className="border-t border-border px-3 py-2 flex items-center gap-2 text-base text-text-muted">
           <HardDrive size={12} />

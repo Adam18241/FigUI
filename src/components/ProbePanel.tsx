@@ -14,6 +14,10 @@ import { useManualAtcStore } from '../store/manualAtc'
 import { displayToMm, feedUnitLabel, linearUnitLabel, mmToDisplay } from '../lib/units'
 import { parseProbePoint, type ProbePoint } from '../lib/fluidncReports'
 import { alarmCodeFromName } from '../lib/alarmCodes'
+import { parseDecimalInput } from '../lib/numberInput'
+import { useGCodeStore } from '../store/gcode'
+import { useGCodeSenderStore } from '../store/gcodeSender'
+import { workspaceMotionPermissions } from '../lib/workspaceUi'
 
 type Axis = 'X' | 'Y' | 'Z'
 type Side = 'negative' | 'positive'
@@ -289,7 +293,7 @@ function ProbeGraphic({
 
 interface ParamRowProps {
   label: string; value: number; onChange: (v: number) => void; unit: string
-  min?: number; isTablet?: boolean
+  min?: number; isTablet?: boolean; workspace?:boolean; onValidityChange?: (label:string,valid:boolean)=>void
 }
 
 // Schematic for the edge-center cycle — SIDE VIEW (probe axis horizontal,
@@ -427,18 +431,25 @@ function EdgeCenterGraphic({
   )
 }
 
-function ParamRow({ label, value, onChange, unit, min = 0, isTablet }: ParamRowProps) {
+function ParamRow({ label, value, onChange, unit, min = 0, isTablet, workspace = false, onValidityChange }: ParamRowProps) {
   const [draftValue, setDraftValue] = useState(() => String(value))
 
   useEffect(() => {
     setDraftValue(String(value))
   }, [value])
 
+  const parse = (text:string) => { const v = parseDecimalInput(text); return v != null && v >= min ? v : null }
   function commitValue() {
-    const parsed = Number(draftValue.trim().replace(',', '.'))
-    if (Number.isFinite(parsed) && parsed >= min) onChange(parsed)
-    else setDraftValue(String(value))
+    const parsed = parse(draftValue)
+    if (parsed != null) onChange(parsed)
+    else if (!workspace) setDraftValue(String(value))
   }
+  if(workspace) return <label className="ds-probe-field">
+    <span>{label}<small>{unit}</small></span>
+    <input type="text" inputMode="decimal" aria-label={label} aria-invalid={parse(draftValue) == null} value={draftValue}
+      onChange={e=>{ const text=e.target.value; setDraftValue(text); onValidityChange?.(label,parse(text)!=null) }}
+      onBlur={commitValue} onKeyDown={e=>{if(e.key==='Enter') e.currentTarget.blur()}}/>
+  </label>
 
   return (
     <div className="flex items-center justify-between gap-3">
@@ -463,11 +474,13 @@ export function ProbePanel({ isTablet, embedded = false, workspace = false, onCy
   const reportedHasToolsetter = useMachineStore(s => s.controllerSettings.hasToolsetter)
   const hasManualATC = useMachineStore(s => s.controllerSettings.hasManualATC === true)
   const hasProbingInput = reportedHasProbe === true || reportedHasToolsetter === true
-  const toolsetterOnly = reportedHasProbe === false && reportedHasToolsetter === true
+  const toolsetterOnly = reportedHasProbe !== true && reportedHasToolsetter === true
   const [open, setOpen] = useState(embedded)
   const [selected, setSelected] = usePersisted<CycleId>('probe.cycle', 'z-surface')
   const [running, setRunning] = useState<RunningCycle | null>(null)
   const [probeHeld, setProbeHeld] = useState(false)
+  const [invalidFields, setInvalidFields] = useState<string[]>([])
+  const onValidityChange = (label:string,valid:boolean) => setInvalidFields(prev=> valid ? prev.filter(x=>x!==label) : prev.includes(label) ? prev : [...prev,label])
   const [completedCycle, setCompletedCycle] = useState<CycleId | null>(null)
   const runningRef = useRef<RunningCycle | null>(null)
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -486,9 +499,17 @@ export function ProbePanel({ isTablet, embedded = false, workspace = false, onCy
   const status = useMachineStore(s => s.status)
   const units = useMachineStore(s => s.units)
   const connected = useMachineStore(s => s.connected)
+  useEffect(()=>setInvalidFields([]),[units])
   const resetToolReference = useManualAtcStore(s => s.resetReference)
   const completeReferenceSetup = useManualAtcStore(s => s.completeReferenceSetup)
-  const canProbe = connected && status.state === 'Idle'
+  const statusReceived = useMachineStore(s=>s.statusReceived)
+  const resetting = useMachineStore(s=>s.controllerResetPending)
+  const tracked = useGCodeStore(s=>!!s.trackedJob)
+  const senderBusy = useGCodeSenderStore(s=>['streaming','paused','draining'].includes(s.phase))
+  const atcBusy = useManualAtcStore(s=>s.phase !== 'idle')
+  const canProbe = connected && status.state === 'Idle' && (!workspace || workspaceMotionPermissions({connected,statusReceived,state:status.state,
+    resetting,starting:false,jobTracked:tracked,senderBusy,atcBusy,sdFilename:status.sdFilename}).position)
+
 
   function updateRun(next: RunningCycle | null) {
     runningRef.current = next
@@ -500,6 +521,7 @@ export function ProbePanel({ isTablet, embedded = false, workspace = false, onCy
   function selectCycle(cycle: CycleId) {
     if (runningRef.current || (toolsetterOnly && cycle !== 'z-surface')) return
     setSelected(cycle)
+    setInvalidFields([])
     setCompletedCycle(null)
     setMessage(CYCLE_INSTRUCTIONS[cycle])
   }
@@ -756,6 +778,8 @@ export function ProbePanel({ isTablet, embedded = false, workspace = false, onCy
   }, [])
 
   function runProbe() {
+    if (workspace && invalidFields.length) { setMessage(__uiText('components.ProbePanel.workspace_invalid.1','Correct the highlighted parameters before probing.')); return }
+    if (workspace && useMachineStore.getState().status.pinState.includes('P')) { setMessage(__uiText('components.ProbePanel.workspace_clear_input.1','Release the probe input before starting.')); return }
     if (!canProbe || running || (toolsetterOnly && selected !== 'z-surface')
       || probeFeed <= 0 || maxTravel <= 0 || retract <= 0) return
     setCompletedCycle(null)
@@ -830,7 +854,7 @@ export function ProbePanel({ isTablet, embedded = false, workspace = false, onCy
   const isEdgeCenter = selected === 'edge-center-x' || selected === 'edge-center-y'
   const usesDiameter = selected !== 'z-surface'
   const selectedCycleUnavailable = toolsetterOnly && selected !== 'z-surface'
-  const canRunSelectedCycle = canProbe && !selectedCycleUnavailable
+  const canRunSelectedCycle = canProbe && !selectedCycleUnavailable && (!workspace || invalidFields.length===0 && !status.pinState.includes('P'))
 
   if (!hasProbingInput) return null
 
@@ -846,6 +870,14 @@ export function ProbePanel({ isTablet, embedded = false, workspace = false, onCy
       </button>}
 
       {open && <div className={workspace ? 'ds-probe-body' : `p-4 ${isTablet ? 'space-y-5' : 'space-y-4'}`}>
+        {workspace ? <div className="ds-probe-selector">
+          <label><span>{__uiText('components.ProbePanel.workspace_cycle.1','Probe cycle')}</span>
+          <select aria-label={__uiText('components.ProbePanel.workspace_cycle.1.fig08_2','Probe cycle')} value={selected} disabled={!!running} onChange={e=>selectCycle(e.target.value as CycleId)}>
+            <optgroup label={__uiText("components.ProbePanel.single_surface.1.fig08_1", "Single surface")}>{CYCLES.filter(c=>c.group==='edge').map(c=><option key={c.id} value={c.id} disabled={toolsetterOnly && c.id!=='z-surface'}>{c.label}</option>)}</optgroup>
+            <optgroup label={__uiText("components.ProbePanel.center_finding.1.fig08_1", "Center finding")}>{CYCLES.filter(c=>c.group==='center').map(c=><option key={c.id} value={c.id} disabled={toolsetterOnly}>{c.label}</option>)}</optgroup>
+          </select></label>
+          <div className="ds-probe-signal"><span>{__uiText('components.ProbePanel.workspace_input.1','Probe input')}</span><strong className={statusReceived && status.pinState.includes('P') ? 'ds-status-warning' : ''}>{!connected || !statusReceived ? '—' : status.pinState.includes('P') ? __uiText('components.ProbePanel.workspace_triggered.1','Triggered') : __uiText('components.ProbePanel.workspace_inactive.1','Inactive')}</strong></div>
+        </div> : <>
         <div>
           <div className="text-[13px] font-bold uppercase tracking-[.12em] text-text-dim mb-2">{__uiText("components.ProbePanel.single_surface.1", "Single surface")}</div>
           <div className="grid grid-cols-5 gap-2">
@@ -869,8 +901,9 @@ export function ProbePanel({ isTablet, embedded = false, workspace = false, onCy
           </div>
         </div>
 
+        </>}
         <div className={workspace ? 'ds-probe-detail' : `grid grid-cols-1 gap-4 ${isTablet ? 'sm:grid-cols-[220px_1fr]' : 'sm:grid-cols-[150px_1fr]'}`}>
-          <div className={`mx-auto w-full ${isTablet ? 'h-[220px] max-w-[220px]' : 'h-[220px] max-w-[220px] sm:h-[150px] sm:max-w-[150px]'}`}>
+          <div className={workspace ? 'ds-probe-graphic' : `mx-auto w-full ${isTablet ? 'h-[220px] max-w-[220px]' : 'h-[220px] max-w-[220px] sm:h-[150px] sm:max-w-[150px]'}`}>
             {isEdgeCenter ? (
               <EdgeCenterGraphic
                 axis={selected === 'edge-center-x' ? 'X' : 'Y'}
@@ -887,23 +920,23 @@ export function ProbePanel({ isTablet, embedded = false, workspace = false, onCy
               />
             )}
           </div>
-          <fieldset disabled={!!running} className={`rounded-md border border-border bg-elevated/30 p-3 ${isTablet ? 'space-y-4' : 'space-y-2'}`}>
-            <ParamRow isTablet={isTablet} label={__uiText("components.ProbePanel.prop_label.1", "Probe feed")} value={toDisplayInput(probeFeed, units, units === 'in' ? 2 : 0)}
+          <fieldset key={workspace ? selected+units : 'params'} disabled={!!running} className={workspace ? 'ds-probe-fields' : `rounded-md border border-border bg-elevated/30 p-3 ${isTablet ? 'space-y-4' : 'space-y-2'}`}>
+            <ParamRow isTablet={isTablet} workspace={workspace} onValidityChange={onValidityChange} label={__uiText("components.ProbePanel.prop_label.1", "Probe feed")} value={toDisplayInput(probeFeed, units, units === 'in' ? 2 : 0)}
               onChange={v => setProbeFeed(displayToMm(v, units))} unit={feedUnitLabel(units)} min={units === 'in' ? .1 : 1} />
-            <ParamRow isTablet={isTablet} label={__uiText("components.ProbePanel.prop_label.2", "Max travel")} value={toDisplayInput(maxTravel, units, units === 'in' ? 3 : 1)}
+            <ParamRow isTablet={isTablet} workspace={workspace} onValidityChange={onValidityChange} label={__uiText("components.ProbePanel.prop_label.2", "Max travel")} value={toDisplayInput(maxTravel, units, units === 'in' ? 3 : 1)}
               onChange={v => setMaxTravel(displayToMm(v, units))} unit={linearUnitLabel(units)} min={units === 'in' ? .1 : 1} />
-            <ParamRow isTablet={isTablet} label={__uiText("components.ProbePanel.prop_label.3", "Retract")} value={toDisplayInput(retract, units, units === 'in' ? 4 : 2)}
+            <ParamRow isTablet={isTablet} workspace={workspace} onValidityChange={onValidityChange} label={__uiText("components.ProbePanel.prop_label.3", "Retract")} value={toDisplayInput(retract, units, units === 'in' ? 4 : 2)}
               onChange={v => setRetract(displayToMm(v, units))} unit={linearUnitLabel(units)} min={units === 'in' ? .01 : .5} />
-            {usesDiameter && <ParamRow isTablet={isTablet} label={__uiText("components.ProbePanel.prop_label.4", "Probe diameter")} value={toDisplayInput(probeDiameter, units, units === 'in' ? 4 : 2)}
+            {usesDiameter && <ParamRow isTablet={isTablet} workspace={workspace} onValidityChange={onValidityChange} label={__uiText("components.ProbePanel.prop_label.4", "Probe diameter")} value={toDisplayInput(probeDiameter, units, units === 'in' ? 4 : 2)}
               onChange={v => setProbeDiameter(displayToMm(v, units))} unit={linearUnitLabel(units)} min={0} />}
-            {selected === 'z-surface' && <ParamRow isTablet={isTablet} label={__uiText("components.ProbePanel.prop_label.5", "Plate thickness")} value={toDisplayInput(plateThick, units, units === 'in' ? 4 : 2)}
+            {selected === 'z-surface' && <ParamRow isTablet={isTablet} workspace={workspace} onValidityChange={onValidityChange} label={__uiText("components.ProbePanel.prop_label.5", "Plate thickness")} value={toDisplayInput(plateThick, units, units === 'in' ? 4 : 2)}
               onChange={v => setPlateThick(displayToMm(v, units))} unit={linearUnitLabel(units)} min={0} />}
             {isEdgeCenter && <>
-              <ParamRow isTablet={isTablet} label={__uiText("components.ProbePanel.prop_label.6", "Work size")} value={toDisplayInput(edgeWorkSize, units, units === 'in' ? 3 : 1)}
+              <ParamRow isTablet={isTablet} workspace={workspace} onValidityChange={onValidityChange} label={__uiText("components.ProbePanel.prop_label.6", "Work size")} value={toDisplayInput(edgeWorkSize, units, units === 'in' ? 3 : 1)}
                 onChange={v => setEdgeWorkSize(displayToMm(v, units))} unit={linearUnitLabel(units)} min={units === 'in' ? .1 : 1} />
-              <ParamRow isTablet={isTablet} label={__uiText("components.ProbePanel.prop_label.7", "Z lift")} value={toDisplayInput(edgeZLift, units, units === 'in' ? 4 : 2)}
+              <ParamRow isTablet={isTablet} workspace={workspace} onValidityChange={onValidityChange} label={__uiText("components.ProbePanel.prop_label.7", "Z lift")} value={toDisplayInput(edgeZLift, units, units === 'in' ? 4 : 2)}
                 onChange={v => setEdgeZLift(displayToMm(v, units))} unit={linearUnitLabel(units)} min={units === 'in' ? .01 : .5} />
-              <ParamRow isTablet={isTablet} label={__uiText("components.ProbePanel.prop_label.8", "Slow feed")} value={toDisplayInput(slowFeed, units, units === 'in' ? 2 : 0)}
+              <ParamRow isTablet={isTablet} workspace={workspace} onValidityChange={onValidityChange} label={__uiText("components.ProbePanel.prop_label.8", "Slow feed")} value={toDisplayInput(slowFeed, units, units === 'in' ? 2 : 0)}
                 onChange={v => setSlowFeed(displayToMm(v, units))} unit={feedUnitLabel(units)} min={units === 'in' ? .1 : 1} />
             </>}
           </fieldset>
@@ -911,14 +944,14 @@ export function ProbePanel({ isTablet, embedded = false, workspace = false, onCy
 
         <div className={`flex items-center gap-3 rounded-md border px-3 py-2 ${running ? 'border-warn/40 bg-warn/5 text-warn' : 'border-border bg-elevated/20 text-text-muted'}`}>
           {running ? <CircleDot className="shrink-0" size={18} /> : <Crosshair className="shrink-0" size={18} />}
-          <span className={`${isTablet ? 'text-xl' : 'text-base'} flex-1`}>{message}</span>
+          <span className={`${isTablet ? 'text-xl' : 'text-base'} flex-1`}>{workspace && invalidFields.length ? __uiText('components.ProbePanel.workspace_invalid.1.fig08_2','Correct the highlighted parameters before probing.') : workspace && !running && statusReceived && status.pinState.includes('P') ? __uiText('components.ProbePanel.workspace_clear_input.2','Release the probe input before starting.') : message}</span>
         </div>
 
         <div className="flex gap-2">
           <button className={`btn flex-1 justify-center font-semibold gap-2 ${isTablet ? 'h-16 text-xl' : 'h-11 text-base'} ${canRunSelectedCycle && !running ? 'btn-warn' : 'btn-ghost'}`}
             onClick={runProbe} disabled={!canRunSelectedCycle || !!running}>
             <Target size={isTablet ? 22 : 17} />
-            {running ? probeHeld ? __uiText("components.ProbePanel.cycle_held.1", "Cycle held") : __uiText("components.ProbePanel.cycle_active.1", "Cycle active") : selectedCycleUnavailable ? __uiText("components.ProbePanel.general_probe_required.1", "General probe required") : canProbe ? formatUi(__uiText("components.ProbePanel.dynamic.2", "Run {v0}"), { v0: selectedCycle.label }) : connected ? __uiText("components.ProbePanel.machine_not_idle.1", "Machine not Idle") : __uiText("components.ProbePanel.controller_offline.1", "Controller offline")}
+            {running ? probeHeld ? __uiText("components.ProbePanel.cycle_held.1", "Cycle held") : __uiText("components.ProbePanel.cycle_active.1", "Cycle active") : workspace && invalidFields.length ? __uiText('components.ProbePanel.workspace_parameters.1','Check parameters') : selectedCycleUnavailable ? __uiText("components.ProbePanel.general_probe_required.1", "General probe required") : canProbe ? formatUi(__uiText("components.ProbePanel.dynamic.2", "Run {v0}"), { v0: selectedCycle.label }) : connected ? __uiText("components.ProbePanel.machine_not_idle.1", "Machine not Idle") : __uiText("components.ProbePanel.controller_offline.1", "Controller offline")}
           </button>
           {running && !probeHeld && <button
             className={`btn btn-danger justify-center gap-2 ${isTablet ? 'h-16 px-6 text-xl' : 'h-11 px-4'}`}
@@ -938,3 +971,4 @@ export function ProbePanel({ isTablet, embedded = false, workspace = false, onCy
     </div>
   )
 }
+

@@ -1,3 +1,5 @@
+import { WorkspacePager, useWorkspaceCapacity } from './WorkspacePager'
+import { workspacePage } from '../lib/workspaceUi'
 import { uiText as __uiText, formatUi } from '../lib/i18n'
 import { useState, useEffect, useRef } from 'react'
 import { Trash2, ChevronsDown, Clipboard, ClipboardCheck, Loader2, PanelBottom, PanelRight } from 'lucide-react'
@@ -17,9 +19,10 @@ const KIND_CLASS: Record<LineKind, string> = {
 interface TerminalProps {
   onExpandToggle?: () => void
   expanded?: boolean
+  workspace?: boolean
 }
 
-export function Terminal({ onExpandToggle, expanded = false }: TerminalProps = {}) {
+export function Terminal({ onExpandToggle, expanded = false, workspace = false }: TerminalProps = {}) {
   const lines = useTerminalStore(s => s.lines)
   const history = useTerminalStore(s => s.history)
   const verbose = useTerminalStore(s => s.verbose)
@@ -35,9 +38,17 @@ export function Terminal({ onExpandToggle, expanded = false }: TerminalProps = {
   const [histIdx, setHistIdx] = useState(-1)
   const [copied, setCopied] = useState(false)
   const logRef = useRef<HTMLDivElement>(null)
+  const [page,setPage] = useState(0)
+  const [selectedLine,setSelectedLine] = useState<string|null>(null)
+  const capacity = useWorkspaceCapacity(logRef,workspace,28, startupPending?30:0,100,10)
+  const paging = workspacePage(lines.length,page,capacity)
+  const shownPage = autoScroll ? paging.pages-1 : paging.index
+  const shownLines = workspace ? lines.slice(shownPage*capacity,(shownPage+1)*capacity) : lines
+  function selectPage(next:number) { setPage(next); setAutoScroll(next===paging.pages-1) }
+
 
   useEffect(() => {
-    if (autoScroll && logRef.current) {
+    if (!workspace && autoScroll && logRef.current) {
       logRef.current.scrollTop = logRef.current.scrollHeight
     }
   }, [lines, autoScroll])
@@ -80,6 +91,7 @@ export function Terminal({ onExpandToggle, expanded = false }: TerminalProps = {
   function submit() {
     const cmd = input.trim()
     if (!cmd) return
+    if(workspace) setAutoScroll(true)
     appendLine(`> ${cmd}`)
     // Status, hold and resume are realtime bytes: they act at once, also
     // while an SD job holds the controller's line input.
@@ -152,13 +164,11 @@ export function Terminal({ onExpandToggle, expanded = false }: TerminalProps = {
 
       <div
         ref={logRef}
-        className="flex-1 overflow-y-auto min-h-0 py-2 bg-[var(--bg)] relative"
-        onScroll={handleScroll}
+        className={workspace ? "ds-terminal-lines flex-1 min-h-0" : "flex-1 overflow-y-auto min-h-0 py-2 bg-[var(--bg)] relative"}
+        onScroll={workspace ? undefined : handleScroll}
       >
-        {lines.map(l => (
-          <div key={l.id} dir="auto" className={`terminal-line ${KIND_CLASS[l.kind]}`}>
-            {l.text}
-          </div>
+        {shownLines.map(l => workspace ? <button key={l.id} dir="auto" className={`ds-terminal-line terminal-line ${KIND_CLASS[l.kind]}`} onClick={()=>setSelectedLine(l.text)} title={l.text}>{l.text}</button> : (
+          <div key={l.id} dir="auto" className={`terminal-line ${KIND_CLASS[l.kind]}`}>{l.text}</div>
         ))}
 
         {startupPending && (
@@ -168,7 +178,7 @@ export function Terminal({ onExpandToggle, expanded = false }: TerminalProps = {
           </div>
         )}
 
-        {!autoScroll && (
+        {!workspace && !autoScroll && (
           <button
             className="sticky bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1
                        text-sm px-3 py-1 rounded-full bg-surface border border-border
@@ -181,6 +191,8 @@ export function Terminal({ onExpandToggle, expanded = false }: TerminalProps = {
         )}
       </div>
 
+      {workspace && <div className="ds-terminal-pager"><WorkspacePager total={lines.length} page={shownPage} capacity={capacity} onPage={selectPage}/><button className="btn btn-ghost" onClick={()=>{setAutoScroll(true);setPage(paging.pages-1)}} disabled={autoScroll}>{__uiText('components.Terminal.workspace_latest.1','Latest')}</button></div>}
+      {workspace && selectedLine!==null && <div className="fixed inset-0 z-50 flex justify-center items-center bg-black/60" onClick={()=>setSelectedLine(null)}><div className="panel ds-terminal-detail" role="dialog" aria-label={__uiText('components.Terminal.workspace_line.1','Terminal line')} onClick={e=>e.stopPropagation()}><pre>{selectedLine}</pre><button className="btn btn-ghost" onClick={()=>setSelectedLine(null)}>{__uiText("components.Macros.close.1.fig08_2","Close")}</button></div></div>}
       <div className="border-t border-border p-2 flex gap-2">
         <span className="text-text-dim font-mono text-sm self-center shrink-0">{'>'}</span>
         <input
@@ -207,3 +219,4 @@ export function Terminal({ onExpandToggle, expanded = false }: TerminalProps = {
     </div>
   )
 }
+

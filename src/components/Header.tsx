@@ -22,10 +22,13 @@ interface Props {
   onAboutClick: () => void
   isTablet?: boolean
   sticky?: boolean
+  workspace?: boolean
+  probeActive?: boolean
 }
 
-export function Header({ onSettingsClick, onAboutClick, isTablet, sticky }: Props) {
+export function Header({ onSettingsClick, onAboutClick, isTablet, sticky, workspace = false, probeActive = false }: Props) {
   const connected = useMachineStore(s => s.connected)
+  const statusReceived = useMachineStore(s => s.statusReceived)
   const status = useMachineStore(s => s.status)
   const controllerResetPending = useMachineStore(s => s.controllerResetPending)
   const controllerJobStarting = useControllerJobStarting()
@@ -55,9 +58,9 @@ export function Header({ onSettingsClick, onAboutClick, isTablet, sticky }: Prop
 
   function toggleFullscreen() {
     if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen()
+      void document.documentElement.requestFullscreen?.().catch(()=>{})
     } else {
-      document.exitFullscreen()
+      void document.exitFullscreen?.().catch(()=>{})
     }
   }
 
@@ -66,14 +69,14 @@ export function Header({ onSettingsClick, onAboutClick, isTablet, sticky }: Prop
   }
 
   return (
-    <header dir="ltr" className={`h-12 bg-surface border-b border-border flex items-center px-3 xl:px-4 gap-2 xl:gap-4 shrink-0 overflow-x-auto ${sticky ? 'sticky top-0 z-50' : ''}`}>
+    <header dir="ltr" className={`h-12 bg-surface border-b border-border flex items-center px-3 xl:px-4 gap-2 xl:gap-4 shrink-0 ${workspace ? "ds-header" : "overflow-x-auto"} ${sticky ? 'sticky top-0 z-50' : ''}`}>
       <div className="flex items-center gap-2 shrink-0">
         <img src={fluidncLogo} alt="FluidNC" className="h-8 w-auto shrink-0" style={theme !== 'light' ? { filter: 'invert(1) hue-rotate(180deg)' } : undefined} />
       </div>
 
       <div className="h-5 w-px bg-border" />
 
-      {status.state === 'Alarm' && !controllerResetPending ? (
+      {workspace && (!connected || !statusReceived) ? <span className="ds-header-state">{connected ? __uiText('components.Header.workspace_waiting.1','Waiting for status') : __uiText('components.ProbePanel.controller_offline.1.fig08_2','Controller offline')}</span> : status.state === 'Alarm' && !controllerResetPending ? (
         <button
           className={`tag ${stateBg(status.state)} ${stateColor(status.state)} cursor-pointer hover:opacity-80 active:opacity-60 text-base`}
           onClick={() => clearMachineAlarm(status.alarmCode)}
@@ -91,7 +94,7 @@ export function Header({ onSettingsClick, onAboutClick, isTablet, sticky }: Prop
         </div>
       )}
 
-      {status.sdFilename && (
+      {(!workspace || connected && statusReceived) && status.sdFilename && (
         <div className="flex items-center gap-2 text-sm text-text-muted min-w-0">
           {showHeaderProgress && (
             <>
@@ -111,7 +114,12 @@ export function Header({ onSettingsClick, onAboutClick, isTablet, sticky }: Prop
         </div>
       )}
 
-      {pinnedMacros.length > 0 && (
+      {workspace && import.meta.env.VITE_DEMO_MODE && <span className="ds-demo-label">{__uiText('components.Header.workspace_demo.1','Demo')}</span>}
+      {workspace && pinnedMacros.length > 0 && !probeActive && <details className="ds-header-macros">
+        <summary>{__uiText('components.Header.workspace_pinned.1','Pinned macros')}</summary>
+        <div>{pinnedMacros.map(m=><button key={m.id} className={`btn ${MACRO_BTN_CLASS[m.color]}`} onClick={e=>{e.currentTarget.closest('details')?.removeAttribute('open');runMacro(m)}}>{m.label}</button>)}</div>
+      </details>}
+      {!workspace && pinnedMacros.length > 0 && (
         <>
           <div className="h-5 w-px bg-border shrink-0" />
           <div className="flex items-center gap-1 shrink-0">
@@ -138,7 +146,7 @@ export function Header({ onSettingsClick, onAboutClick, isTablet, sticky }: Prop
       <div className="ml-auto flex items-center gap-1">
         {connected ? (
           <div className="mr-2 text-ok" role="img" aria-label={__uiText("components.Header.connected.1", "Connected")}>
-            <Wifi size={isTablet ? 18 : 14} aria-hidden="true" />
+            <Wifi size={isTablet ? 18 : 14} aria-hidden="true" />{workspace && <span>{__uiText("components.Header.connected.1.fig08_2","Connected")}</span>}
           </div>
         ) : (
           <div className={`flex items-center gap-1 ${isTablet ? 'text-base' : 'text-sm'} text-text-muted mr-2`}>
@@ -149,28 +157,29 @@ export function Header({ onSettingsClick, onAboutClick, isTablet, sticky }: Prop
         <button
           className={`btn-ghost ${isTablet ? 'px-3 py-2' : 'px-2 py-1.5'} text-base`}
           onClick={handleSoftReset}
+          disabled={workspace && (!connected || probeActive)}
           title={__uiText("components.Header.soft_reset.1", "Soft Reset")}
         >
-          RST
+          {workspace ? __uiText("components.Header.soft_reset.1.fig08_2","Soft Reset") : "RST"}
         </button>
 
-        <button
+        {!workspace && <button
           className={`btn-ghost ${isTablet ? 'px-3 py-2' : 'px-2 py-1.5'}`}
           onClick={toggleTheme}
           title={__uiText("components.Header.toggle_theme.1", "Toggle theme")}
         >
           {theme !== 'light' ? <Sun size={isTablet ? 18 : 14} /> : <Moon size={isTablet ? 18 : 14} />}
-        </button>
+        </button>}
 
-        <button
+        {(!workspace || document.fullscreenEnabled) && <button
           className={`hidden md:inline-flex btn-ghost ${isTablet ? 'px-3 py-2' : 'px-2 py-1.5'}`}
           onClick={toggleFullscreen}
           title={isFullscreen ? __uiText("components.Header.exit_fullscreen.1", "Exit fullscreen") : __uiText("components.Header.enter_fullscreen.1", "Enter fullscreen")}
         >
           {isFullscreen ? <Minimize size={18} /> : <Maximize size={18} />}
-        </button>
+        </button>}
 
-        {!isTablet && (
+        {!isTablet && !workspace && (
           <button
             className="hidden md:inline-flex btn-ghost px-2 py-1.5"
             onClick={() => window.dispatchEvent(new CustomEvent('reset-layout'))}
@@ -191,14 +200,15 @@ export function Header({ onSettingsClick, onAboutClick, isTablet, sticky }: Prop
           )}
         </button>
 
-        <button
+        {!workspace && <button
           className={`btn-ghost ${isTablet ? 'px-3 py-2' : 'px-2 py-1.5'}`}
           onClick={onSettingsClick}
           title={__uiText("components.Header.settings.1", "Settings")}
         >
           <Settings size={18} />
-        </button>
+        </button>}
       </div>
     </header>
   )
 }
+

@@ -119,7 +119,7 @@ for (const axes of [3, 4, 5, 6]) {
     Object.assign(renderState, store.getState())
     const html = renderToStaticMarkup(createElement(TabletJogPad, { layout }))
     // The step is kept as a list position, so the default second step is 0.01 in, not 1 in.
-    assert.equal(/shadow-inner">([^<]+)</.exec(html)?.[1], '0.01')
+    assert.equal(/shadow-inner"[^>]*>([^<]+)</.exec(html)?.[1], '0.01')
     assert.doesNotMatch(html, /disabled="" aria-label="Jog/)
     for (const [index, axis] of ['A', 'B', 'C'].entries()) {
       for (const direction of ['negative', 'positive']) {
@@ -145,3 +145,4 @@ for (const axis of ['A', 'B', 'C']) assert.equal(axisStepToCommand(1, axis, 'in'
 assert.equal(axisStepToCommand(1, 'X', 'in'), 25.4)
 
 console.log('Jog settings and compact controls passed for three through six axes.')
+

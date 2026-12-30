@@ -11,6 +11,10 @@ interface MachineState {
   spindleOv: number
   sdFile: string | null
   sdPct: number
+  wcs: string
+  distance: string
+  units: string
+  spindleMode: string
 }
 
 const m: MachineState = {
@@ -24,15 +28,19 @@ const m: MachineState = {
   spindleOv: 100,
   sdFile: null,
   sdPct: 0,
+  wcs: "G54", distance: "G90", units: "G21", spindleMode: "M5",
 }
 
+const offsets: Record<string,number[]> = Object.fromEntries(Array.from({length:6},(_,i)=>['G'+(54+i),[0,0,0]]))
+function syncWpos() { m.wpos=m.mpos.map((v,i)=>v-(offsets[m.wcs][i]||0)) }
+function reportModal(send: (s:string)=>void) { send(`[GC:G0 ${m.wcs} G17 ${m.units} ${m.distance} G94 M5 M9 T0 F${m.feed} S${m.spindle}]`.replace(' M5 ', ' '+m.spindleMode+' ')+'\n') }
 const AXIS: Record<string, number> = { X: 0, Y: 1, Z: 2, A: 3, B: 4, C: 5 }
 
 export function statusReport(): string {
   const { state, wpos, mpos, feed, spindle, feedOv, rapidOv, spindleOv, sdFile, sdPct } = m
   const w = wpos.map(v => v.toFixed(3)).join(',')
   const p = mpos.map(v => v.toFixed(3)).join(',')
-  let s = `<${state}|WPos:${w}|MPos:${p}|FS:${feed},${spindle}|Ov:${feedOv},${rapidOv},${spindleOv}>`
+  let s = `<${state === 'Hold' ? 'Hold:0' : state}|WPos:${w}|MPos:${p}|FS:${feed},${spindle}|Ov:${feedOv},${rapidOv},${spindleOv}>`
   if (sdFile) s = s.slice(0, -1) + `|SD:${sdPct.toFixed(2)},${sdFile}>`
   return s
 }
@@ -47,7 +55,7 @@ export function getProbeGeneration(): number {
 export function handleRealtime(byte: number): void {
   if      (byte === 0x21) { if (m.state === 'Run' || m.state === 'Jog') m.state = 'Hold' }
   else if (byte === 0x7E) { if (m.state === 'Hold') m.state = 'Run' }
-  else if (byte === 0x18) { m.state = 'Idle'; m.feed = 0; m.spindle = 0; probeGeneration++ }
+  else if (byte === 0x18) { m.state = 'Idle'; m.feed = 0; m.spindle = 0; m.spindleMode='M5'; m.sdFile=null; m.sdPct=0; probeGeneration++ }
   else if (byte === 0x85) { if (m.state === 'Jog') m.state = 'Idle' }
   else if (byte === 0x90) { m.feedOv = 100 }
   else if (byte === 0x91) { m.feedOv = Math.min(200, m.feedOv + 10) }
@@ -64,7 +72,7 @@ const JOG_RE     = /\$J=.*?F(\d+(?:\.\d+)?)\s+([XYZABC])(-?\d+(?:\.\d+)?)/i
 const ZERO_RE    = /G10\s+L20\s+P0\s+([XYZABC])(-?\d+(?:\.\d+)?)/i
 const MOVE_RE    = /G91\s+G0\s+([XYZ])(-?\d+(?:\.\d+)?)/i
 const ABS_MOVE_RE = /G90\s+G53\s+G0\s+([XYZ])(-?\d+(?:\.\d+)?)/i
-const SPINDLE_RE = /S(\d+)\s+(M3|M4)/i
+const SPINDLE_RE = /(?:S(\d+)\s+(M3|M4)|(M3|M4)\s+S(\d+))/i
 
 type SendFn = (msg: string) => void
 
@@ -96,11 +104,15 @@ export async function handleTextCommand(cmd: string, send: SendFn, queuedGenerat
   )) return false
 
   if (cmd === '?') { send(statusReport() + '\n'); return true }
+  if (cmd === '$G') { reportModal(send); send('ok\n'); return true }
+  if (cmd === '$$') { send('$30=24000\n$31=0\n$32=0\n$100=200\n$101=200\n$102=400\n$110=5000\n$111=5000\n$112=1500\n$120=200\n$121=200\n$122=100\n$130=300\n$131=300\n$132=80\nok\n'); return true }
+  if (/^G5[4-9]$/i.test(cmd)) { m.wcs=cmd.toUpperCase();syncWpos();reportModal(send);send('ok\n');return true }
+
 
   if (cmd === '$H' || cmd.toUpperCase() === '$HOME') {
     m.state = 'Home'; m.feed = 2000
     await sleep(1500)
-    m.wpos = [0, 0, 0]; m.mpos = [0, 0, 0]; m.state = 'Idle'; m.feed = 0
+    m.mpos = [0, 0, 0]; syncWpos(); m.state = 'Idle'; m.feed = 0
     send('ok\n'); return true
   }
 
@@ -109,7 +121,7 @@ export async function handleTextCommand(cmd: string, send: SendFn, queuedGenerat
     const i = AXIS[match[1].toUpperCase()] ?? 0
     m.state = 'Home'
     await sleep(800)
-    m.wpos[i] = m.mpos[i] = 0
+    m.mpos[i] = 0; syncWpos()
     m.state = 'Idle'
     send('ok\n'); return true
   }
@@ -118,7 +130,8 @@ export async function handleTextCommand(cmd: string, send: SendFn, queuedGenerat
   if (match) {
     const feed = parseFloat(match[1])
     const i    = AXIS[match[2].toUpperCase()] ?? 0
-    const dist = parseFloat(match[3])
+    const target = parseFloat(match[3])
+    const dist = /\bG90\b/i.test(cmd) ? target-(m.wpos[i]||0) : target
     m.state = 'Jog'; m.feed = Math.round(feed)
     await sleep(Math.min(Math.abs(dist) / (feed / 60) * 1000, 2000))
     if (m.state === 'Jog') {
@@ -183,14 +196,17 @@ export async function handleTextCommand(cmd: string, send: SendFn, queuedGenerat
   }
 
   match = cmd.match(SPINDLE_RE)
-  if (match) { m.spindle = parseInt(match[1]); send('ok\n'); return true }
+  if (match) { m.spindle = parseInt(match[1]||match[4]); m.spindleMode=(match[2]||match[3]).toUpperCase(); reportModal(send);send('ok\n'); return true }
 
-  if (/^M5\b/i.test(cmd)) { m.spindle = 0; send('ok\n'); return true }
+  if (/^M5\b/i.test(cmd)) { m.spindle = 0; m.spindleMode='M5'; reportModal(send);send('ok\n'); return true }
 
   match = cmd.match(ZERO_RE)
   if (match) {
-    const i = AXIS[match[1].toUpperCase()] ?? 0
-    if (i < m.wpos.length) m.wpos[i] = parseFloat(match[2])
+    for (const word of cmd.matchAll(/([XYZABC])(-?\d+(?:\.\d+)?)/gi)) {
+      const i=AXIS[word[1].toUpperCase()] ?? 0
+      if(i<m.mpos.length) offsets[m.wcs][i]=m.mpos[i]-parseFloat(word[2])
+    }
+    syncWpos()
     send('ok\n'); return true
   }
 
@@ -210,19 +226,25 @@ export async function handleTextCommand(cmd: string, send: SendFn, queuedGenerat
   }
 
   match = cmd.match(/\$SD\/Run=(.*)/i)
-  if (match) { runSdJob(match[1], send); return true }
+  if (match) { send('ok\n'); void runSdJob(match[1]); return true }
 
+  for(const word of cmd.toUpperCase().split(/\s+/)) {
+    if(word==='G90' || word==='G91') m.distance=word
+    if(word==='G20' || word==='G21') m.units=word
+  }
   send('ok\n')
   return true
 }
 
-async function runSdJob(fname: string, send: SendFn): Promise<void> {
-  m.state = 'Run'; m.sdFile = fname; m.sdPct = 0; m.feed = 1500
-  for (let pct = 0; pct <= 100; pct += 5) {
-    if (m.state !== 'Run') break
-    m.sdPct = pct
+async function runSdJob(fname: string): Promise<void> {
+  const generation=probeGeneration
+  m.state='Run'; m.sdFile=fname; m.sdPct=0; m.feed=1500
+  for(let pct=0;pct<=100;pct+=5) {
+    if(generation!==probeGeneration || m.sdFile!==fname) return
+    while(String(m.state)==='Hold') { await sleep(50); if(generation!==probeGeneration || m.sdFile!==fname) return }
+    if(m.state!=='Run') return
+    m.sdPct=pct
     await sleep(400)
   }
-  m.state = 'Idle'; m.sdFile = null; m.sdPct = 0; m.feed = 0
-  try { send('ok\n') } catch { /* noop */ }
+  if(generation===probeGeneration && m.sdFile===fname) { m.state='Idle';m.sdFile=null;m.sdPct=0;m.feed=0 }
 }

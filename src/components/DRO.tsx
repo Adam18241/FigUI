@@ -14,6 +14,7 @@ import { sendAxisPosition, type AxisPositionAction, type AxisPositionMode } from
 import { AxisPositionDialog } from './AxisPositionDialog'
 import type { Units } from '../types'
 import { useIsPortrait } from '../lib/viewport'
+import { workspaceMotionPermissions } from '../lib/workspaceUi'
 
 const ALARM_MESSAGES: Record<number, string> = {
   1: __uiText("components.DRO.alarm_message.1", "Hard limit triggered"),
@@ -76,10 +77,12 @@ function useMotionControlLock(jobActive: boolean) {
 export function DRO({
   isTablet = false,
   layout = 'default',
+  workspaceMotion = false,
 }: {
   isTablet?: boolean
   /** Fit beside Jog in short-height landscape without internal scroll. */
   layout?: 'default' | 'topBand' | 'workspace'
+  workspaceMotion?: boolean
 }) {
   const status = useMachineStore(s => s.status)
   const connected = useMachineStore(s => s.connected)
@@ -101,6 +104,7 @@ export function DRO({
   const [pendingAxisAction, setPendingAxisAction] = useState<PendingAxisAction | null>(null)
   const [pendingAxisActionStarted, setPendingAxisActionStarted] = useState(false)
   const [workOriginOpen, setWorkOriginOpen] = useState(false)
+  const [workspaceAxis, setWorkspaceAxis] = useState('X')
   const workOriginRef = useRef<HTMLDivElement>(null)
   const pos = activePosition(status, positionMode)
   const isPortrait = useIsPortrait()
@@ -264,6 +268,75 @@ export function DRO({
       setPendingAxisActionStarted(false)
     }
     return true
+  }
+
+  if (layout === 'workspace') {
+    const selected = visibleAxes.includes(workspaceAxis as typeof AXES[number]) ? workspaceAxis : visibleAxes[0]
+    const live = connected && statusReceived
+    const unknownWcs = 'WCS —'
+    const displayAxes = workspaceMotion && visibleAxes.length > 3 ? (visibleAxes.indexOf(selected as typeof AXES[number]) >= 3 ? visibleAxes.slice(3) : visibleAxes.slice(0,3)) : visibleAxes
+    const permissions = workspaceMotionPermissions({ connected, statusReceived, state: status.state,
+      resetting: controllerResetPending, starting: controllerJobStarting, jobTracked: trackedJob, senderBusy, atcBusy,
+      sdFilename: status.sdFilename, axisPending: !!pendingAxisAction })
+    const canPosition = workspaceMotion && permissions.position && !isJobActive
+    const canHome = workspaceMotion && permissions.home && !isJobActive
+    // Read the store again at the point of dispatch, including jobs that started after render.
+    const canActNow = (action: 'position' | 'home') => {
+      const m = useMachineStore.getState()
+      return workspaceMotion && workspaceMotionPermissions({ connected: m.connected, statusReceived: m.statusReceived,
+        state: m.status.state, resetting: m.controllerResetPending, starting: controllerJobStarting,
+        jobTracked: !!useGCodeStore.getState().trackedJob,
+        senderBusy: ['streaming', 'paused', 'draining'].includes(useGCodeSenderStore.getState().phase),
+        atcBusy: useManualAtcStore.getState().phase !== 'idle', sdFilename: m.status.sdFilename,
+        axisPending: !!pendingAxisAction })[action]
+    }
+    const readout = (ax: string, mode: AxisPositionMode, value: number) => {
+      const text = live ? formatAxisCoord(value, ax, units) : '—'
+      if (!workspaceMotion) return <span className="ds-dro-value">{text}</span>
+      return <button className="ds-dro-value" disabled={!canPosition || axisEntryDisabled} onClick={() => openAxisEditor(ax, mode, value)}
+        aria-label={formatUi(__uiText("components.DRO.dynamic.4.fig08_1", "Edit {v0} {v1} position"), { v0: ax, v1: mode === 'WPos' ? __uiText("components.DRO.work_position_kind.1.fig08_1", "work") : __uiText("components.DRO.machine_position_kind.1.fig08_1", "machine") })}>{text}</button>
+    }
+    return <div className="panel ds-dro" dir="ltr">
+      <div className="ds-dro-heading">
+        <strong>{__uiText("components.DRO.position.1.fig08_1", "Position")}</strong>
+        {workspaceMotion ? <select aria-label={__uiText("components.DRO.select_work_origin.1.fig08_1", "Select work origin")} value={live ? activeWorkOrigin ?? '' : ''} disabled={!canPosition}
+          onChange={e => { if (canActNow('position') && WORK_ORIGINS.includes(e.target.value as typeof WORK_ORIGINS[number])) sendRaw(e.target.value) }}>
+          {(!activeWorkOrigin || !live) && <option value="">{unknownWcs}</option>}
+          {WORK_ORIGINS.map(w => <option key={w}>{w}</option>)}
+        </select> : <span className="ds-dro-wcs">{live ? activeWorkOrigin ?? unknownWcs : unknownWcs}</span>}
+      </div>
+      <div className="ds-dro-modes" role="group" aria-label={__uiText("components.DRO.position.1.fig08_2", "Position")}>
+        {([['WPos', __uiText("components.DRO.workspace_work.1", "Work")], ['MPos', __uiText("components.DRO.workspace_machine.1", "Machine")], ['Both', __uiText("components.DRO.workspace_both.1", "Both")]] as const).map(([mode,label]) =>
+          <button key={mode} aria-pressed={positionMode === mode} onClick={() => setPositionMode(mode)}>{label}</button>)}
+      </div>
+      <div className={`ds-dro-coords ${positionMode === 'Both' ? 'ds-dro-coords--both' : ''}`}>
+        {positionMode === 'Both' && <div className="ds-dro-row ds-dro-axisheads"><span/ ><span>{__uiText("components.DRO.workspace_work.1.fig08_2", "Work")}</span><span>{__uiText("components.DRO.workspace_machine.1.fig08_2", "Machine")}</span></div>}
+        {displayAxes.map(ax => <div key={ax} className="ds-dro-row">
+          <span className="ds-dro-axis" style={{color: AXIS_COLOR[ax]}}>{ax}</span>
+          {positionMode === 'Both' ? <>{readout(ax,'WPos',wCoords[ax])}{readout(ax,'MPos',mCoords[ax])}</> : readout(ax,positionMode,coordValues[ax])}
+        </div>)}
+      </div>
+      <div className="ds-dro-readouts">
+        <span><small>{__uiText("components.JogPad.prop_label.5", "Feed")}</small><b>{live ? formatFeedRate(status.feed, units) : '—'}</b><small>{droFeedUnitLabel(units)}</small></span>
+        <span><small>{__uiText("lib.tabletTabs.spindle.1.fig08_1", "Spindle")}</small><b>{live ? status.spindle : '—'}</b><small>rpm</small></span>
+        <span><small>{__uiText("components.DRO.workspace_units.1", "Units")}</small><b>{units}</b></span>
+      </div>
+      {pendingAxisAction ? <button className="btn btn-danger-solid ds-dro-pending" onClick={cancelPendingAxisAction} disabled={!connected}>
+        <Square size={16}/>{pendingAxisAction.kind === 'home' ? __uiText("components.DRO.abort_homing.1.fig08_1", "Abort Homing") : __uiText("components.JogPad.stop_jog.1.fig08_1", "Stop jog")}
+      </button> : workspaceMotion && <div className="ds-dro-actions">
+        <label><span>{__uiText("components.DRO.workspace_axis.1", "Selected axis")}</span><select value={selected} onChange={e => setWorkspaceAxis(e.target.value)}>{visibleAxes.map(ax => <option key={ax}>{ax}</option>)}</select></label>
+        <div className="ds-dro-buttons">
+          <button className="btn btn-ghost" disabled={!canPosition} onClick={() => { if(canActNow('position')) zeroAxis(selected) }}>{formatUi(__uiText("components.DRO.dynamic.6.fig08_1", "Zero {v0}"), {v0:selected})}</button>
+          <button className="btn btn-ghost" disabled={!canPosition} onClick={() => { if(canActNow('position')) goToZero(selected) }}>{formatUi(__uiText("components.DRO.workspace_go_zero.1", "Go {axis} 0"), {axis:selected})}</button>
+          <button className="btn btn-ghost" disabled={!canHome} onClick={() => { if(canActNow('home')) homeAxis(selected) }}>{formatUi(__uiText("components.DRO.dynamic.9.fig08_1", "Home {v0}"), {v0:selected})}</button>
+        </div>
+        <div className="ds-dro-buttons">
+          <button className="btn btn-warn" disabled={!canPosition} onClick={() => { if(canActNow('position') && confirm(__uiText("components.DRO.workspace_confirm_zero.1", "Set all axes to zero in the active work coordinate system?")) && canActNow('position')) zeroAll() }}>{__uiText("components.DRO.zero_all.1.fig08_1", "⊙ Zero All")}</button>
+          <button className="btn btn-ghost" disabled={!canHome} onClick={() => { if(canActNow('home') && confirm(__uiText('components.DRO.workspace_confirm_home.1','Home all configured axes?')) && canActNow('home')) homeAll() }}><Home size={16}/>{__uiText("components.DRO.home_all.1.fig08_1", "Home All")}</button>
+        </div>
+      </div>}
+      {axisEditor && <AxisPositionDialog {...axisEditor} isTablet={isTablet} disabled={!canPosition || axisEntryDisabled} onAction={(action,input)=>canActNow('position') && applyAxisPosition(action,input)} onClose={() => setAxisEditor(null)}/>}
+    </div>
   }
 
   return (
@@ -640,3 +713,4 @@ function GCodeModesRow({ isTablet }: { isTablet: boolean }) {
     </div>
   )
 }
+

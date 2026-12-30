@@ -11,7 +11,7 @@ import { useGCodeSenderStore } from '../store/gcodeSender'
 import { SingleBlockNotice, SingleBlockToggle } from './SingleBlockControl'
 import { useJobResume } from '../lib/jobResume'
 
-export function JobControl() {
+export function JobControl({workspace = false}: {workspace?:boolean} = {}) {
   const status = useMachineStore(s => s.status)
   const connected = useMachineStore(s => s.connected)
   const controllerResetPending = useMachineStore(s => s.controllerResetPending)
@@ -51,7 +51,7 @@ export function JobControl() {
   }
   function clearAlarm() { clearMachineAlarm(status.alarmCode) }
 
-  if (!hasSd && !senderActive && !isAlarm && !isHold && !isDoor && !controllerJobStarting && !controllerResetPending) return null
+  if (!hasSd && !senderActive && !isAlarm && !isHold && !isDoor && !isRunning) return null
 
   const parkButton = (state === 'Run' || state === 'Hold' || parkPending) && (
     <button className="btn btn-warn-solid job-action gap-1.5 text-sm justify-center flex-1"
@@ -62,10 +62,10 @@ export function JobControl() {
   )
 
   return (
-    <div className="panel">
+    <div className={workspace ? "panel ds-job-control" : "panel"}>
       <div className="panel-header">{__uiText("components.JobControl.job_control.1", "Job Control")}</div>
-      <div className="p-4 space-y-3">
-        <SingleBlockToggle unavailable={senderActive} />
+      <div className={workspace ? "ds-job-body" : "p-4 space-y-3"}>
+        {!workspace && <SingleBlockToggle unavailable={senderActive} />}
         <SingleBlockNotice unavailable={senderActive} />
 
         {/* SD progress */}
@@ -128,7 +128,7 @@ export function JobControl() {
               {__uiText("components.JobControl.hold.1", "Hold")}
             </button>
             {parkButton}
-            <button className="btn btn-danger-solid job-action gap-1.5 text-sm justify-center flex-1" onClick={softReset}>
+            <button className="btn btn-danger-solid job-action gap-1.5 text-sm justify-center flex-1" onClick={softReset} disabled={!connected}>
               <Square size={13} />
               {__uiText("components.JobControl.abort.1", "Abort")}
             </button>
@@ -149,7 +149,7 @@ export function JobControl() {
 
             {parkButton}
 
-            <button className="btn btn-danger-solid job-action gap-1.5 text-sm justify-center flex-1" onClick={softReset}>
+            <button className="btn btn-danger-solid job-action gap-1.5 text-sm justify-center flex-1" onClick={softReset} disabled={!connected}>
               <Square size={13} />
               {__uiText("components.JobControl.abort.2", "Abort")}
             </button>
@@ -166,3 +166,4 @@ export function JobControl() {
     </div>
   )
 }
+

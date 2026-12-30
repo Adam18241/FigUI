@@ -1,3 +1,5 @@
+import { WorkspacePager, useWorkspaceCapacity } from './WorkspacePager'
+import { workspacePage } from '../lib/workspaceUi'
 import { uiText as __uiText, formatUi } from '../lib/i18n'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Puzzle, RefreshCw, Upload, Store, HardDrive, Server, Trash2, Download, AlertCircle, X, CheckCircle, Search } from 'lucide-react'
@@ -44,7 +46,7 @@ function FsBadge({ fs }: { fs: 'sd' | 'local' }) {
   )
 }
 
-export function PluginLauncher({ isTablet, onLaunchPanel, activeLayout }: { isTablet?: boolean; onLaunchPanel?: (plugin: Plugin) => void; activeLayout?: ActiveLayout }) {
+export function PluginLauncher({ isTablet, onLaunchPanel, activeLayout, workspace = false }: { isTablet?: boolean; onLaunchPanel?: (plugin: Plugin) => void; activeLayout?: ActiveLayout; workspace?: boolean }) {
   const resourcesReady = useControllerResourcesReady()
   const [tab, setTab] = useState<Tab>('installed')
   const [plugins, setPlugins] = useState<Plugin[]>(pluginsCache ?? [])
@@ -202,7 +204,15 @@ export function PluginLauncher({ isTablet, onLaunchPanel, activeLayout }: { isTa
     ? (storeEntries ?? []).filter(e => e.name.toLowerCase().includes(q) || e.description?.toLowerCase().includes(q))
     : (storeEntries ?? [])
 
-  const pad = isTablet ? 'p-5' : 'p-4'
+  const [pluginPage,setPluginPage]=useState(0)
+  const listRef=useRef<HTMLDivElement>(null)
+  const capacity=useWorkspaceCapacity(listRef,workspace,180,20,2,1)
+  const count=tab==='installed'?filteredPlugins.length:filteredStore.length
+  const paging=workspacePage(count,pluginPage,capacity)
+  const installedPage=workspace?filteredPlugins.slice(paging.start,paging.end):filteredPlugins
+  const storePage=workspace?filteredStore.slice(paging.start,paging.end):filteredStore
+  useEffect(()=>setPluginPage(0),[tab,query])
+  const pad = workspace ? 'p-2' : isTablet ? 'p-5' : 'p-4'
 
   return (
     <>
@@ -276,7 +286,7 @@ export function PluginLauncher({ isTablet, onLaunchPanel, activeLayout }: { isTa
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto min-h-0">
+        <div ref={listRef} className={workspace ? "ds-plugin-list flex-1 min-h-0" : "flex-1 overflow-y-auto min-h-0"}>
 
           {/* Progress overlay */}
           {progress && (
@@ -327,7 +337,7 @@ export function PluginLauncher({ isTablet, onLaunchPanel, activeLayout }: { isTa
               </div>
             ) : (
               <div className={`flex flex-col gap-3 ${pad}`}>
-                {filteredPlugins.map(plugin => (
+                {installedPage.map(plugin => (
                   <div key={`${plugin.id}:${plugin.fs}`} className="panel flex flex-col gap-2 p-3">
                     <div className="flex items-center gap-3">
                       <button
@@ -403,7 +413,7 @@ export function PluginLauncher({ isTablet, onLaunchPanel, activeLayout }: { isTa
               </div>
             ) : (
               <div className={`flex flex-col gap-3 ${pad}`}>
-                {filteredStore.map(entry => {
+                {storePage.map(entry => {
                   const installedPlugin = installedPluginFor(entry)
                   const installed = Boolean(installedPlugin)
                   const updateAvailable = hasStoreUpdate(entry, installedPlugin)
@@ -477,6 +487,7 @@ export function PluginLauncher({ isTablet, onLaunchPanel, activeLayout }: { isTa
             )
           )}
         </div>
+        {workspace && !progress && count>0 && <WorkspacePager total={count} page={pluginPage} capacity={capacity} onPage={setPluginPage}/>}
       </div>
 
       {/* Hidden folder input */}
@@ -524,3 +535,4 @@ export function PluginLauncher({ isTablet, onLaunchPanel, activeLayout }: { isTa
     </>
   )
 }
+

@@ -851,6 +851,9 @@ function AppContent() {
       )}
 
       <Header
+        workspace={workspaceProbeActive || (layoutMode === 'tabbed' && !isPortrait && !isCompactLandscape && !jogPlugin && !workspacePlugin && !controlsPlugin && !fullPlugin)}
+        probeActive={workspaceProbeActive}
+        isTablet={workspaceProbeActive || (layoutMode === 'tabbed' && !isPortrait && !isCompactLandscape)}
         onSettingsClick={() => { if (!workspaceProbeActive) setSettingsOpen(true) }}
         onAboutClick={() => setAboutOpen(true)}
         sticky={compactLandscapeScroll}
@@ -933,7 +936,7 @@ function AppContent() {
 
       {(workspaceProbeActive || (!fullPlugin && activeLayout === 'tablet')) && (
         workspaceProbeActive || (layoutMode === 'tabbed' && !isPortrait && !isCompactLandscape && !jogPlugin && !workspacePlugin && !controlsPlugin) ? (
-          <DarkScreenWorkspace tab={workspaceProbeActive ? 'probing' : tabletTab} setTab={setTabletTab} onSetup={() => setSettingsOpen(true)} onLaunchPanel={handleLaunchPanel} probeActive={workspaceProbeActive} onProbeActiveChange={setWorkspaceProbeActive} />
+          <DarkScreenWorkspace tab={workspaceProbeActive ? 'probing' : tabletTab} setTab={setTabletTab} onSetup={() => setSettingsOpen(true)} onLaunchPanel={handleLaunchPanel} probeActive={workspaceProbeActive} onProbeActiveChange={setWorkspaceProbeActive} setupOpen={settingsOpen} />
         ) : <TabletMainShell
           tabletTab={tabletTab}
           setTabletTab={setTabletTab}
@@ -972,6 +975,7 @@ function AppContent() {
                           rounded-t-2xl sm:rounded-lg
                           shadow-2xl flex flex-col overflow-hidden animate-in`}>
             <SettingsPanel
+              initialCategory={layoutMode === "tabbed" && !isPortrait && !isCompactLandscape ? "config" : "workspace"}
               onClose={() => setSettingsOpen(false)}
               onRequestCloseReady={requestClose => {
                 requestSettingsCloseRef.current = requestClose
@@ -1027,3 +1031,4 @@ function AppContent() {
     </div>
   )
 }
+

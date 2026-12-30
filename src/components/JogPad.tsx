@@ -603,9 +603,22 @@ function AxisBar({ axis, color, steps, feed, continuous, disabled, activeKeys, u
 }
 
 
-function OverrideRow({ label, value, maxValue = 200, onMinus, onReset, onPlus, isTablet }: {
-  label: string; value: number; maxValue?: number; onMinus: () => void; onReset: () => void; onPlus: () => void; isTablet?: boolean
+function OverrideRow({ label, value, maxValue = 200, onMinus, onReset, onPlus, isTablet, workspace = false }: {
+  label: string; value: number; maxValue?: number; onMinus: () => void; onReset: () => void; onPlus: () => void; isTablet?: boolean; workspace?: boolean
 }) {
+  const connected = useMachineStore(s=>s.connected && s.statusReceived)
+  if (workspace) {
+    const adjust = (action:()=>void) => { if(useMachineStore.getState().connected && useMachineStore.getState().statusReceived) action() }
+    return <div className="ds-override-row">
+      <div><span>{label}</span><strong className={value !== 100 && connected ? 'ds-status-warning' : ''}>{connected ? value+'%' : '—'}</strong></div>
+      <div className="ds-override-track" aria-hidden="true"><span style={{width:connected ? Math.min(value,maxValue)/maxValue*100+'%' : '0%'}}/><i style={{left:100/maxValue*100+'%'}}/></div>
+      <div className="ds-override-buttons">
+        <button className="btn btn-ghost" aria-label={label+' −'} onClick={()=>adjust(onMinus)} disabled={!connected}>−</button>
+        <button className="btn btn-ghost" aria-label={label+' '+__uiText("components.JogPad.reset_to_100.1.fig08_1", "Reset to 100%")} onClick={()=>adjust(onReset)} disabled={!connected}>100%</button>
+        <button className="btn btn-ghost" aria-label={label+' +'} onClick={()=>adjust(onPlus)} disabled={!connected}>+</button>
+      </div>
+    </div>
+  }
   const pct = Math.min(value, maxValue)
   const color = value > 100 ? 'var(--ok)' : value < 100 ? 'var(--warn)' : 'var(--accent)'
   return (
@@ -1244,9 +1257,11 @@ function LaserModeNote() {
   )
 }
 
-export function SpindlePanel({ className, isTablet }: { className?: string; isTablet?: boolean }) {
+export function SpindlePanel({ className, isTablet, workspace = false }: { className?: string; isTablet?: boolean; workspace?:boolean }) {
   const status = useMachineStore(s => s.status)
   const controllerSettings = useMachineStore(s => s.controllerSettings)
+  const live = useMachineStore(s=>s.connected && s.statusReceived)
+  const canOperate = !workspace || (live && status.state === 'Idle' && !status.sdFilename)
   const spindleMin = controllerSettings.spindleMin ?? 0
   const spindleMax = controllerSettings.spindleMax
   const laserMode = controllerSettings.laserMode === true
@@ -1303,7 +1318,7 @@ export function SpindlePanel({ className, isTablet }: { className?: string; isTa
               {spindleActive && (
                 <div className="w-1.5 h-1.5 rounded-full bg-ok animate-pulse" />
               )}
-              {spindleActive ? `${actualRpm} RPM` : __uiText("components.JogPad.stopped.2", "STOPPED")}
+              {workspace && !live ? '—' : spindleActive ? `${actualRpm} RPM` : __uiText("components.JogPad.stopped.2", "STOPPED")}
               {spindleActive && status.spindleOverride !== 100 && (
                 <span className="opacity-60">(cmd: {status.spindle})</span>
               )}
@@ -1336,6 +1351,7 @@ export function SpindlePanel({ className, isTablet }: { className?: string; isTa
                     if (sendControlLine(`M3 S${rpm}`, 'Spindle')) sendRealtime(0x99)
                   }
                 }}
+                disabled={!canOperate && spindleActive}
                 className={`btn font-medium justify-center ${isTablet ? 'text-lg py-2' : 'text-base py-2'} ${
                   selectedSpindlePreset === rpm
                     ? 'bg-accent/20 border-accent/60 text-accent'
@@ -1347,11 +1363,12 @@ export function SpindlePanel({ className, isTablet }: { className?: string; isTa
             ))}
           </div>
 
-          <OverrideRow label={__uiText("components.JogPad.prop_label.4", "Override")} value={status.spindleOverride} isTablet={isTablet}
+          <OverrideRow label={__uiText("components.JogPad.prop_label.4", "Override")} value={status.spindleOverride} isTablet={isTablet} workspace={workspace}
             onMinus={() => sendRealtime(0x9B)} onReset={() => sendRealtime(0x99)} onPlus={() => sendRealtime(0x9A)} />
 
           {spindleActive ? (
             <button
+              disabled={workspace && !live}
               onClick={() => {
                 if (sendControlLine('M5', 'Spindle stop')) setSpindleOverrideState('off')
               }}
@@ -1364,6 +1381,7 @@ export function SpindlePanel({ className, isTablet }: { className?: string; isTa
             <LaserModeNote />
           ) : (
             <button
+              disabled={!canOperate}
               onClick={() => {
                 if (sendControlLine(`M3 S${spindleTarget}`, 'Spindle')) setSpindleOverrideState('on')
               }}
@@ -1379,7 +1397,7 @@ export function SpindlePanel({ className, isTablet }: { className?: string; isTa
   )
 }
 
-export function OverridesPanel({ className, isTablet }: { className?: string; isTablet?: boolean }) {
+export function OverridesPanel({ className, isTablet, workspace = false }: { className?: string; isTablet?: boolean; workspace?:boolean }) {
   const status = useMachineStore(s => s.status)
   return (
     <div className={`flex flex-col ${className ?? ''}`}>
@@ -1387,9 +1405,9 @@ export function OverridesPanel({ className, isTablet }: { className?: string; is
         <span className="text-xl uppercase tracking-wide">{__uiText("components.JogPad.overrides.2", "Overrides")}</span>
       </div>
       <div className={`flex flex-col p-3 ${isTablet ? 'gap-3' : 'gap-2'}`}>
-          <OverrideRow label={__uiText("components.JogPad.prop_label.5", "Feed")} value={status.feedOverride} isTablet={isTablet}
+          <OverrideRow label={__uiText("components.JogPad.prop_label.5.fig08_2", "Feed")} value={status.feedOverride} isTablet={isTablet} workspace={workspace}
             onMinus={() => sendRealtime(0x92)} onReset={() => sendRealtime(0x90)} onPlus={() => sendRealtime(0x91)} />
-          <OverrideRow label={__uiText("components.JogPad.prop_label.6", "Rapid")} value={status.rapidOverride} maxValue={100} isTablet={isTablet}
+          <OverrideRow label={__uiText("components.JogPad.prop_label.6", "Rapid")} value={status.rapidOverride} maxValue={100} isTablet={isTablet} workspace={workspace}
             onMinus={() => sendRealtime(status.rapidOverride >= 100 ? 0x96 : 0x97)}
             onReset={() => sendRealtime(0x95)}
             onPlus={() => sendRealtime(status.rapidOverride <= 25 ? 0x96 : 0x95)} />
@@ -1426,7 +1444,7 @@ export function TabletJogPad({
   layout = 'default',
 }: {
   onSwitchStyle?: () => void
-  layout?: 'default' | 'topBand'
+  layout?: 'default' | 'topBand' | 'workspace'
 } = {}) {
   const status = useMachineStore(s => s.status)
   const connected = useMachineStore(s => s.connected)
@@ -1436,6 +1454,8 @@ export function TabletJogPad({
   const axes = useMachineStore(s => s.axes)
   const controllerSettings = useMachineStore(s => s.controllerSettings)
   const topBand = layout === 'topBand'
+  const workspace = layout === 'workspace'
+  const statusReceived = useMachineStore(s=>s.statusReceived)
   const rotaryAxes = (['A', 'B', 'C'] as const).slice(0, Math.max(0, axes - 3))
 
   const [xyFeed, setXyFeed] = useState(() => loadPersistedJogFeed('jog.xyFeed', 1000))
@@ -1485,7 +1505,7 @@ export function TabletJogPad({
   }, [abcFeedMax])
 
   const jobActive = status.state === 'Run' || status.state === 'Hold' || controllerJobStarting || controllerResetPending
-  const canJog = connected && (status.state === 'Idle' || status.state === 'Jog') && !controllerJobStarting && !controllerResetPending
+  const canJog = connected && (!workspace || statusReceived) && (status.state === 'Idle' || status.state === 'Jog') && !controllerJobStarting && !controllerResetPending
   const jobRunning = useJobRunningWithLinger(jobActive)
   const jogDisabled = !canJog || jobRunning
   const jogControlsRef = useRef<HTMLDivElement>(null)
@@ -1543,7 +1563,7 @@ export function TabletJogPad({
     <div dir="ltr" className={`tablet-jog-pad panel w-full min-w-0 flex flex-col portrait:flex-none portrait:h-[440px] ${jogPadRootClass}`}>
       <div className="panel-header flex flex-col items-stretch !gap-0 shrink-0 !p-0 border-b border-border">
         <div className={`flex items-center justify-between gap-2 px-2 py-1 border-b border-border font-bold tracking-wider break-words [overflow-wrap:anywhere] ${topBand ? 'text-sm' : 'text-xs sm:text-base'}`}>
-          {__uiText("components.JogPad.coverage.1", "JOG")}
+          {workspace ? <span>{continuous ? __uiText('components.JogPad.workspace_hold.1','Continuous · hold to move') : __uiText('components.JogPad.workspace_step.1','Step · tap to move')} <span className="font-mono text-text-muted">{continuous ? '' : stepSize+' '+units}</span></span> : __uiText("components.JogPad.coverage.1", "JOG")}
           {onSwitchStyle && (
             <button
               onClick={onSwitchStyle}
@@ -1559,13 +1579,15 @@ export function TabletJogPad({
             <button
               key={s}
               className={`${stepBtnClass} ${!continuous && stepSize === s ? 'bg-accent text-white shadow-inner' : 'bg-transparent text-text-primary hover:bg-elevated'}`}
-              onClick={() => { setContinuous(false); setStepIdx(i); tabletStepIdx = i }}
+              aria-pressed={!continuous && stepSize === s}
+              onClick={() => { if(continuous) stopContinuousJogs(); setContinuous(false); setStepIdx(i); tabletStepIdx = i }}
             >
               {s}
             </button>
           ))}
           <button
             className={`${stepBtnClass} ${continuous ? 'bg-accent text-white shadow-inner' : 'bg-transparent text-text-primary hover:bg-elevated'}`}
+            aria-pressed={continuous}
             aria-label={__uiText("components.JogPad.continuous_mode_label.1", "Continuous jog")}
             onClick={() => setContinuous(true)}
           >
@@ -1583,7 +1605,7 @@ export function TabletJogPad({
         {/* Jog controls */}
         <div
           {...noContextMenu}
-          className="jog-controls-area relative flex justify-center items-center"
+          className={`jog-controls-area relative flex justify-center items-center ${workspace ? 'ds-jog-area' : ''}`}
         >
           {onSwitchStyle && continuous && (
             <button
@@ -1721,3 +1743,4 @@ export function TabletJogPad({
     </>
   )
 }
+

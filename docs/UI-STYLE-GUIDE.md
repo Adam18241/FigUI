@@ -1,6 +1,6 @@
 # FigUI custom workspace — UI style guide
 
-**Revision 1.0 | FIG-02A | 2026-12-31**
+**Revision 1.1 | FIG-08 | 2026-12-31**
 
 This is the normative design standard for the custom iPad workspace in Adam18241/FigUI. Read before every UI pass. It supersedes FIG-01's allowance for routine internal scrolling in the custom workspace; original upstream layouts remain unchanged. Functional parity and safe machine operation take precedence over cosmetics.
 
@@ -78,7 +78,7 @@ Run and Jog share authoritative DRO and status values. Setup is graphical-first,
 2. FIG-03: optional shell and viewport contract, navigation and global controls; resolve lifecycle ownership before exposing active operations.
 3. FIG-04–06: migrate existing panels and graphical setup/probing with functional parity.
 4. FIG-07: graphical CAM only after baseline workflows pass.
-5. FIG-08: real iPad and machine validation.
+5. FIG-08: purpose-built operating workspace refinement and software validation; real iPad and machine acceptance remains pending.
 
 For every pass: record changed files, screenshots at target viewport sizes, overflow/zoom checks, touch targets, state/contrast checks, functional regression results, npm test/build/build:esp32, compressed bytes and delta, unresolved issues and rollback reference. Use existing 178 KiB warning and 3 KiB growth warning; do not treat these as verified hardware capacity. Keep upstream main pristine, commit to develop, retain versioned deployment rollback and do not publish unverified artifacts.
 
@@ -86,4 +86,17 @@ Acceptance: no clipped controls, no routine scroll or browser zoom, no fake func
 
 ## 7. Decisions and open items
 
-Palette, spacing, target viewports and tab ordering are initial design defaults. Exact iPad model and final palette require visual review. Original FigUI remains selectable. Strict no-scroll applies to the custom workspace, not upstream fallback. Intentional graphical zoom is distinct from browser page zoom. No runtime implementation or test execution is part of this document revision.
+Palette, spacing, target viewports and tab ordering are initial design defaults. Exact iPad model and final palette require visual review. Original FigUI remains selectable. Strict no-scroll applies to the custom workspace, not upstream fallback. Intentional graphical zoom is distinct from browser page zoom. See the pass records for runtime implementation and verification.
+
+
+## 8. FIG-08 operating workspace refinement (revision 1.1)
+
+- **Run is for monitoring and operating a reviewed program.** Keep the preview, actual controller/loaded program identity, position, feed/rapid override and job actions together. Idle/unloaded view provides an explicit Open file action. Preserve controller and local-stream controls, including Hold/Abort outside Run.
+- **Jog is the place for positioning.** Show the selected work coordinate system, selectable Work/Machine/Both readout, selected axis, and clearly separated zero, go-to-zero and home actions. Confirm all-axis actions. Position values on other tabs are read-only; unavailable status is shown as unavailable, never as a simulated zero. Multi-axis Jog banks the selected axis. Short multi-axis Run layouts may route overrides to their dedicated tab.
+- **Probing is a procedure, not a grid of unexplained commands.** Show selected cycle, probe input state, relevant parameters with units, a cycle-specific diagram, explanatory status and only one primary cycle action. Invalid values and an already-triggered input prevent starting; active cycles keep their lifecycle and cancellation controls.
+- **Tools shows reported capabilities.** Make the reference, current tool and supported ATC/toolsetter/spindle functions explicit. Do not imply a toolsetter is installed or add fictional tool data.
+- **Files is a content workspace.** Primary Load previews a G-code file, never starts it. Menus are for secondary actions; lists, terminal history, macros and plugins page within the available height. A macro editor, raw configuration or third-party plugin may require deliberate internal navigation/scrolling; the normal operating screens must fit.
+- **Setup opens machine configuration.** Preserve original settings, graphical configuration and Config Studio access, with existing validation and save/restart controls.
+- Use a plainly marked DEMO state, label the software reset Soft Reset and retain physical E-stop distinction. Never interpret the absence of an active input flag as proof of safe machinery.
+
+FIG-08 software validation at 1024×650, 1024×768, 1180×820 and 1366×1024 is a desktop browser check; actual iPad touch/keyboard/standalone and real machine acceptance remain separate.

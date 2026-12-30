@@ -1452,6 +1452,7 @@ function FirmwareTab() {
 }
 
 interface SettingsPanelProps {
+  initialCategory?: "workspace" | "config";
   onClose?: () => void;
   onRequestCloseReady?: (requestClose: (() => void) | null) => void;
 }
@@ -1731,6 +1732,7 @@ function ESPNowPendantsTab() {
 export function SettingsPanel({
   onClose,
   onRequestCloseReady,
+  initialCategory = "workspace",
 }: SettingsPanelProps) {
   const viewport = useViewportMetrics();
   const isMobile = viewport.innerWidth < 768;
@@ -1753,7 +1755,7 @@ export function SettingsPanel({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("");
-  const [category, setCategory] = useState("workspace");
+  const [category, setCategory] = useState<string>(initialCategory);
   const [subKey, setSubKey] = useState("");
   const [configSublistExpanded, setConfigSublistExpanded] = useState(false);
   const [restarting, setRestarting] = useState(false);

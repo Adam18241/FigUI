@@ -1,3 +1,5 @@
+import { WorkspacePager } from './WorkspacePager'
+import { workspacePage } from '../lib/workspaceUi'
 import { uiText as __uiText, uiPlural as __uiPlural, formatUi } from '../lib/i18n'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { Plus, X, Pencil, Check, FileCode, FolderOpen, ChevronRight, ChevronLeft, Loader2, HardDrive, Server, Play, Square, Zap, Power, Settings, Home, Target, Crosshair, RotateCcw, ArrowLeft, ArrowUp, ArrowRight, ArrowDown, Lightbulb, Trash2, Pin } from 'lucide-react'
@@ -601,9 +603,10 @@ interface MacroGridProps {
   macros: Macro[]
   isTablet: boolean
   onReorder: (macros: Macro[]) => void
+  workspace?: boolean
 }
 
-function MacroGrid({ macros, isTablet, onReorder }: MacroGridProps) {
+function MacroGrid({ macros, isTablet, onReorder, workspace = false }: MacroGridProps) {
   const dragSrc = useRef<number>(-1)
   const [dragOver, setDragOver] = useState<number>(-1)
 
@@ -622,14 +625,14 @@ function MacroGrid({ macros, isTablet, onReorder }: MacroGridProps) {
         return (
           <button
             key={m.id}
-            draggable
+            draggable={!workspace}
             onDragStart={e => { dragSrc.current = i; e.dataTransfer.effectAllowed = 'move' }}
             onDragOver={e => { e.preventDefault(); setDragOver(i) }}
             onDragLeave={() => setDragOver(-1)}
             onDrop={e => { e.preventDefault(); setDragOver(-1); reorder(dragSrc.current, i) }}
             onDragEnd={() => { dragSrc.current = -1; setDragOver(-1) }}
             className={`btn ${BTN_CLASS[m.color]} flex-col gap-1.5 w-full transition-opacity ${
-              isTablet ? 'min-h-[110px] py-3 text-xl' : 'min-h-[72px] py-2 text-base'
+              workspace ? 'ds-macro-button' : isTablet ? 'min-h-[110px] py-3 text-xl' : 'min-h-[72px] py-2 text-base'
             } ${dragOver === i ? 'ring-2 ring-accent ring-offset-1 opacity-70' : ''}`}
             onClick={() => runMacroCmd(m)}
             disabled={!m.command.trim() && !m.filename}
@@ -647,10 +650,16 @@ function MacroGrid({ macros, isTablet, onReorder }: MacroGridProps) {
 }
 
 
-export function Macros({ isTablet }: { isTablet?: boolean }) {
+export function Macros({ isTablet, workspace = false }: { isTablet?: boolean; workspace?:boolean }) {
   const macros = useMachineStore(s => s.macros)
   const setMacros = useMachineStore(s => s.setMacros)
   const [editing, setEditing]             = useState(false)
+  const [macroPage,setMacroPage] = useState(0)
+  const capacity = editing ? 1 : 6
+  const paging = workspacePage(macros.length,macroPage,capacity)
+  const displayed = workspace ? macros.slice(paging.start,paging.end) : macros
+  const moveMacro = (index:number,direction:number) => { const to=index+direction;if(to<0||to>=macros.length)return;const next=[...macros];const [item]=next.splice(index,1);next.splice(to,0,item);setMacros(next);setMacroPage(to) }
+
   const [showAddMenu, setShowAddMenu]     = useState(false)
   const [showBrowser, setShowBrowser]     = useState(false)
   const [showNamePrompt, setShowNamePrompt] = useState(false)
@@ -832,7 +841,7 @@ export function Macros({ isTablet }: { isTablet?: boolean }) {
                   }`}
                   onClick={() => {
                     if (editing) persist(macros)
-                    setEditing(v => !v)
+                    setEditing(v => !v); setMacroPage(0)
                   }}
                 >
                   {editing ? <><Check size={11} /> {__uiText("components.Macros.done.1", "Done")}</> : <><Pencil size={11} /> {__uiText("components.Macros.edit.1", "Edit")}</>}
@@ -852,7 +861,7 @@ export function Macros({ isTablet }: { isTablet?: boolean }) {
           )}
 
 
-          <div className="flex-1 overflow-y-auto min-h-0 p-3">
+          <div className={workspace && !editing ? "ds-macro-list flex-1 min-h-0 p-3" : "flex-1 overflow-y-auto min-h-0 p-3"}>
             {macros.length === 0 ? (
               /* Empty state */
               <div className="flex flex-col items-center justify-center h-full gap-4 text-text-dim">
@@ -878,7 +887,7 @@ export function Macros({ isTablet }: { isTablet?: boolean }) {
             ) : editing ? (
               /* Edit mode — simple list, no drag needed here */
               <div className="space-y-2">
-                {macros.map(m => (
+                {displayed.map(m => (
                   <MacroCard
                     key={m.id}
                     macro={m}
@@ -890,9 +899,10 @@ export function Macros({ isTablet }: { isTablet?: boolean }) {
               </div>
             ) : (
               /* View mode — drag to reorder */
-              <MacroGrid macros={macros} isTablet={!!isTablet} onReorder={reordered => { setMacros(reordered); persist(reordered) }} />
+              <MacroGrid macros={displayed} isTablet={!!isTablet} workspace={workspace} onReorder={reordered => { if(!workspace) { setMacros(reordered); persist(reordered) } }} />
             )}
           </div>
+          {workspace && macros.length>0 && <div className="ds-macro-pager"><WorkspacePager total={macros.length} page={macroPage} capacity={capacity} onPage={setMacroPage}/>{editing && <><button className="btn btn-ghost" disabled={paging.start===0} onClick={()=>moveMacro(paging.start,-1)}>{__uiText('components.Macros.workspace_move_earlier.1','Move earlier')}</button><button className="btn btn-ghost" disabled={paging.start>=macros.length-1} onClick={()=>moveMacro(paging.start,1)}>{__uiText('components.Macros.workspace_move_later.1','Move later')}</button></>}</div>}
         </>
       )}
 
@@ -922,3 +932,4 @@ export function Macros({ isTablet }: { isTablet?: boolean }) {
     </div>
   )
 }
+
