@@ -1992,7 +1992,7 @@ export function SettingsPanel({
     }))].sort();
     const groups = new Map<string, Setting[]>();
     for (const setting of tree) {
-      const key = settingSectionName(treeSubcat(setting.P));
+      const key = treeSubcat(setting.P);
       const list = groups.get(key) ?? [];
       list.push(setting);
       groups.set(key, list);
@@ -2317,12 +2317,12 @@ export function SettingsPanel({
                     {topology.axes.includes("z") && <g stroke="var(--accent)" fill="var(--accent)"><path d="M85 90 V20 M85 20 l-5 9 M85 20 l5 9" fill="none" strokeWidth="2"/><text x="96" y="24" stroke="none">Z</text></g>}
                   </svg>
                   <div className="ds-config-axis-list">
-                    {topology.axes.map(axis => <button key={axis} className="btn btn-ghost" onClick={() => showConfigGroup("Axes")}>{axis.toUpperCase()}</button>)}
+                    {topology.axes.map(axis => <button key={axis} className="btn btn-ghost" onClick={() => { showConfigGroup("Axes"); setFilter(`axes ${axis}`); }}>{axis.toUpperCase()}</button>)}
                   </div>
                 </div>
                 <div className="ds-config-groups">
                   {buildSubKeys(settings, "config").map(key => {
-                    const count = topology.groups.get(settingSectionName(key))?.length ?? 0;
+                    const count = topology.groups.get(key)?.length ?? 0;
                     return <button key={key} className="ds-config-node" aria-pressed={subKey === key} onClick={() => showConfigGroup(key)}>
                       <Cpu size={18} />
                       <span>{settingSectionName(key)}</span>
