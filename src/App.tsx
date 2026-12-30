@@ -909,7 +909,7 @@ function AppContent() {
         )}
       </div>}
 
-      {!fullPlugin && activeLayout === 'mobile' && <nav dir="ltr" className="fixed bottom-0 left-0 right-0 z-40 h-16 bg-surface border-t border-border flex items-stretch">
+      {!workspaceProbeActive && !fullPlugin && activeLayout === 'mobile' && <nav dir="ltr" className="fixed bottom-0 left-0 right-0 z-40 h-16 bg-surface border-t border-border flex items-stretch">
         {([
           { id: 'control'  as MobilePanel, Icon: Crosshair,    label: __uiText("App.control.1", "Control") },
           { id: 'viewer'   as MobilePanel, Icon: Monitor,      label: __uiText("App.viewer.1", "Viewer")  },
