@@ -2332,6 +2332,7 @@ export function SettingsPanel({
                       { id: "dark" as Theme, label: __uiText("components.SettingsPanel.dark.1", "Dark") },
                       { id: "anthracite-dark" as Theme, label: __uiText("components.SettingsPanel.label_extra.2", "Anthracite") },
                       { id: "midnight-dark" as Theme, label: __uiText("components.SettingsPanel.midnight.1", "Midnight") },
+                      { id: "darkscreen-dark" as Theme, label: __uiText("components.SettingsPanel.darkscreen.1", "DarkScreen") },
                     ].map(({ id, label }) => (
                       <button
                         key={id}
@@ -2352,7 +2353,7 @@ export function SettingsPanel({
                     className="flex items-center justify-between px-5 py-3.5"
                   >
                     <span className="text-base text-text-primary">{label}</span>
-                    <div className="flex items-center gap-0.5 bg-elevated rounded-sm border border-border p-0.5">
+                    <div className="flex flex-wrap justify-end items-center gap-0.5 bg-elevated rounded-sm border border-border p-0.5">
                       {control}
                     </div>
                   </div>
