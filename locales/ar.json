@@ -372,6 +372,7 @@
   "components.SettingsPanel.light.1": "فاتح",
   "components.SettingsPanel.dark.1": "غامق",
   "components.SettingsPanel.midnight.1": "منتصف الليل",
+  "components.SettingsPanel.darkscreen.1": "DarkScreen",
   "components.SettingsPanel.loading_settings.1": "جارٍ تحميل الإعدادات…",
   "components.SettingsPanel.no_settings_match.1": "لا يوجد إعدادات متطابقة",
   "components.SingleBlockControl.single_block.1": "بلوك واحد",
