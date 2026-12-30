@@ -14,12 +14,12 @@ import type {
   FluidNCSetting,
 } from './types'
 
-export type Theme = 'light' | 'dark' | 'anthracite-dark' | 'midnight-dark'
+export type Theme = 'light' | 'dark' | 'anthracite-dark' | 'midnight-dark' | 'darkscreen-dark'
 
-const DARK_THEME_CLASSES = ['dark', 'anthracite-dark', 'midnight-dark'] as const
+const DARK_THEME_CLASSES = ['dark', 'anthracite-dark', 'midnight-dark', 'darkscreen-dark'] as const
 
 function isValidTheme(v: string | null): v is Theme {
-  return v === 'light' || v === 'dark' || v === 'anthracite-dark' || v === 'midnight-dark'
+  return v === 'light' || v === 'dark' || v === 'anthracite-dark' || v === 'midnight-dark' || v === 'darkscreen-dark'
 }
 
 function applyThemeClass(theme: Theme) {
