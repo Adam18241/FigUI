@@ -190,4 +190,4 @@ export interface StoreEntry {
 export type PositionMode = 'WPos' | 'MPos' | 'Both'
 export type JogStep = 0.001 | 0.01 | 0.1 | 1 | 10 | 100
 export type Units = 'mm' | 'in'
-export type LayoutMode = 'auto' | 'tablet' | 'desktop'
+export type LayoutMode = 'auto' | 'tablet' | 'desktop' | 'tabbed'
