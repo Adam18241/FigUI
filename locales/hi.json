@@ -372,6 +372,7 @@
   "components.SettingsPanel.light.1": "हल्का",
   "components.SettingsPanel.dark.1": "अंधेरा",
   "components.SettingsPanel.midnight.1": "आधी रात",
+  "components.SettingsPanel.darkscreen.1": "DarkScreen",
   "components.SettingsPanel.loading_settings.1": "सेटिंग्स लोड हो रही है…",
   "components.SettingsPanel.no_settings_match.1": "कोई सेटिंग मेल नहीं खाती",
   "components.SingleBlockControl.single_block.1": "सिंगल ब्लॉक",
