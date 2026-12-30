@@ -42,7 +42,7 @@
   --jog-label: #6a7290;
 }
 
-:root:not(.dark):not(.anthracite-dark):not(.midnight-dark) {
+:root:not(.dark):not(.anthracite-dark):not(.midnight-dark):not(.darkscreen-dark) {
   --workspace-surface: #f7f9fe;
   --selected-bg: #e4e9ff;
   --selected-text: var(--accent);
@@ -1148,67 +1148,78 @@ textarea {
   }
 
   /* Dark theme overrides. Each dark theme sets only its own class on <html>,
-     and :is() is too new for the chrome61 CSS target, so all three are listed. */
+     and :is() is too new for the chrome61 CSS target, so each is listed. */
   .dark .hl-comment,
   .anthracite-dark .hl-comment,
-  .midnight-dark .hl-comment {
+  .midnight-dark .hl-comment,
+  .darkscreen-dark .hl-comment {
     color: #6b7394;
   }
   .dark .hl-gcode,
   .anthracite-dark .hl-gcode,
-  .midnight-dark .hl-gcode {
+  .midnight-dark .hl-gcode,
+  .darkscreen-dark .hl-gcode {
     color: #f97583;
     font-weight: 600;
   }
   .dark .hl-mcode,
   .anthracite-dark .hl-mcode,
-  .midnight-dark .hl-mcode {
+  .midnight-dark .hl-mcode,
+  .darkscreen-dark .hl-mcode {
     color: #b392f0;
     font-weight: 600;
   }
   .dark .hl-coord,
   .anthracite-dark .hl-coord,
-  .midnight-dark .hl-coord {
+  .midnight-dark .hl-coord,
+  .darkscreen-dark .hl-coord {
     color: #79b8ff;
     font-weight: 600;
   }
   .dark .hl-number,
   .anthracite-dark .hl-number,
-  .midnight-dark .hl-number {
+  .midnight-dark .hl-number,
+  .darkscreen-dark .hl-number {
     color: #79b8ff;
   }
   .dark .hl-feed,
   .anthracite-dark .hl-feed,
-  .midnight-dark .hl-feed {
+  .midnight-dark .hl-feed,
+  .darkscreen-dark .hl-feed {
     color: #ffab70;
     font-weight: 600;
   }
   .dark .hl-line-num,
   .anthracite-dark .hl-line-num,
-  .midnight-dark .hl-line-num {
+  .midnight-dark .hl-line-num,
+  .darkscreen-dark .hl-line-num {
     color: #6b7394;
   }
 
   .dark .hl-key,
   .anthracite-dark .hl-key,
-  .midnight-dark .hl-key {
+  .midnight-dark .hl-key,
+  .darkscreen-dark .hl-key {
     color: #f97583;
     font-weight: 500;
   }
   .dark .hl-string,
   .anthracite-dark .hl-string,
-  .midnight-dark .hl-string {
+  .midnight-dark .hl-string,
+  .darkscreen-dark .hl-string {
     color: #9ecbff;
   }
   .dark .hl-bool,
   .anthracite-dark .hl-bool,
-  .midnight-dark .hl-bool {
+  .midnight-dark .hl-bool,
+  .darkscreen-dark .hl-bool {
     color: #79b8ff;
     font-weight: 600;
   }
   .dark .hl-anchor,
   .anthracite-dark .hl-anchor,
-  .midnight-dark .hl-anchor {
+  .midnight-dark .hl-anchor,
+  .darkscreen-dark .hl-anchor {
     color: #b392f0;
   }
 
@@ -1226,12 +1237,14 @@ textarea {
   }
   .dark .hl-search,
   .anthracite-dark .hl-search,
-  .midnight-dark .hl-search {
+  .midnight-dark .hl-search,
+  .darkscreen-dark .hl-search {
     background: rgba(255, 200, 50, 0.2);
   }
   .dark .hl-search-active,
   .anthracite-dark .hl-search-active,
-  .midnight-dark .hl-search-active {
+  .midnight-dark .hl-search-active,
+  .darkscreen-dark .hl-search-active {
     background: rgba(255, 165, 0, 0.55);
     color: #fff;
     outline-color: rgba(255, 165, 0, 0.7);
@@ -1273,3 +1286,55 @@ textarea {
     pointer-events: none;
   }
 } /* end @layer components */
+
+/* FIG-02B: optional industrial DarkScreen palette. */
+.darkscreen-dark {
+  color-scheme: dark;
+  --bg: #111519;
+  --surface: #1b2127;
+  --elevated: #252c33;
+  --border: #414b55;
+  --border-strong: #697782;
+  --accent: #75b8d9;
+  --accent-hover: #96cce6;
+  --text-primary: #e6ebef;
+  --text-muted: #a8b5bf;
+  --text-dim: #8998a4;
+  --jog-step-label: #e6ebef;
+  --ok: #50d890;
+  --ok-solid-text: #071c16;
+  --danger: #ff8585;
+  --warn: #f4c46a;
+  --warn-solid-text: #111519;
+  --info: #75b8d9;
+  --ok-rgb: 80 216 144;
+  --danger-rgb: 255 133 133;
+  --warn-rgb: 244 196 106;
+  --info-rgb: 117 184 217;
+  --accent-rgb: 117 184 217;
+  --purple-rgb: 190 160 245;
+  --teal-rgb: 123 228 196;
+  --purple: #bea0f5;
+  --teal: #7be4c4;
+  --jog-r0: #252c33;
+  --jog-r1: #303a43;
+  --jog-r2: #394650;
+  --jog-r3: #46545f;
+  --jog-label: #a8b5bf;
+  --workspace-surface: #0d1216;
+  --selected-bg: #294b60;
+  --selected-text: #e6ebef;
+  --dro-color: #7be4c4;
+}
+.darkscreen-dark .panel { border-radius: 5px; }
+.darkscreen-dark .btn { border-radius: 4px; }
+.darkscreen-dark .btn-primary { color: #111519; }
+.darkscreen-dark .btn-ok-solid { background: #235b42; color: #e6ebef; }
+.darkscreen-dark .btn-danger-solid { background: #7e3535; color: #e6ebef; }
+.darkscreen-dark .btn-warn-solid { background: #66502a; color: #e6ebef; }
+.darkscreen-dark .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (hover: hover) {
+  .darkscreen-dark .btn-ok-solid:hover:not(:disabled) { background: #2c7152; }
+  .darkscreen-dark .btn-danger-solid:hover:not(:disabled) { background: #963f3f; }
+  .darkscreen-dark .btn-warn-solid:hover:not(:disabled) { background: #796031; }
+}
