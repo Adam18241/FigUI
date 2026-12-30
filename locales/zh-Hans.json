@@ -372,6 +372,7 @@
   "components.SettingsPanel.light.1": "浅色",
   "components.SettingsPanel.dark.1": "深色",
   "components.SettingsPanel.midnight.1": "午夜",
+  "components.SettingsPanel.darkscreen.1": "DarkScreen",
   "components.SettingsPanel.loading_settings.1": "正在加载设置...",
   "components.SettingsPanel.no_settings_match.1": "没有匹配的设置",
   "components.SingleBlockControl.single_block.1": "单段",
