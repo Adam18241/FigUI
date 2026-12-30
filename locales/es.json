@@ -372,6 +372,7 @@
   "components.SettingsPanel.light.1": "Claro",
   "components.SettingsPanel.dark.1": "Oscuro",
   "components.SettingsPanel.midnight.1": "Medianoche",
+  "components.SettingsPanel.darkscreen.1": "DarkScreen",
   "components.SettingsPanel.loading_settings.1": "Cargando ajustes…",
   "components.SettingsPanel.no_settings_match.1": "Ningún ajuste coincide",
   "components.SingleBlockControl.single_block.1": "Bloque único",
