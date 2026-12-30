@@ -458,7 +458,7 @@ function toDisplayInput(value: number, units: 'mm' | 'in', decimals: number) {
   return Number(mmToDisplay(value, units).toFixed(decimals))
 }
 
-export function ProbePanel({ isTablet, embedded = false }: { isTablet?: boolean; embedded?: boolean }) {
+export function ProbePanel({ isTablet, embedded = false, workspace = false, onCycleActiveChange }: { isTablet?: boolean; embedded?: boolean; workspace?: boolean; onCycleActiveChange?: (active: boolean) => void }) {
   const reportedHasProbe = useMachineStore(s => s.controllerSettings.hasProbe)
   const reportedHasToolsetter = useMachineStore(s => s.controllerSettings.hasToolsetter)
   const hasManualATC = useMachineStore(s => s.controllerSettings.hasManualATC === true)
@@ -493,6 +493,7 @@ export function ProbePanel({ isTablet, embedded = false }: { isTablet?: boolean;
   function updateRun(next: RunningCycle | null) {
     runningRef.current = next
     setRunning(next)
+    onCycleActiveChange?.(next !== null)
     if (!next) setProbeHeld(false)
   }
 
@@ -834,7 +835,7 @@ export function ProbePanel({ isTablet, embedded = false }: { isTablet?: boolean;
   if (!hasProbingInput) return null
 
   return (
-    <div className={embedded ? '' : 'panel'}>
+    <div className={workspace ? 'panel ds-probe' : embedded ? '' : 'panel'}>
       {!embedded && <button className="panel-header w-full justify-between cursor-pointer hover:bg-elevated/50 transition-colors"
         onClick={() => setOpen(v => !v)} aria-expanded={open}>
         <div className="flex items-center gap-2">
@@ -844,7 +845,7 @@ export function ProbePanel({ isTablet, embedded = false }: { isTablet?: boolean;
         <ChevronDown size={isTablet ? 20 : 15} className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
       </button>}
 
-      {open && <div className={`p-4 ${isTablet ? 'space-y-5' : 'space-y-4'}`}>
+      {open && <div className={workspace ? 'ds-probe-body' : `p-4 ${isTablet ? 'space-y-5' : 'space-y-4'}`}>
         <div>
           <div className="text-[13px] font-bold uppercase tracking-[.12em] text-text-dim mb-2">{__uiText("components.ProbePanel.single_surface.1", "Single surface")}</div>
           <div className="grid grid-cols-5 gap-2">
@@ -868,7 +869,7 @@ export function ProbePanel({ isTablet, embedded = false }: { isTablet?: boolean;
           </div>
         </div>
 
-        <div className={`grid grid-cols-1 gap-4 ${isTablet ? 'sm:grid-cols-[220px_1fr]' : 'sm:grid-cols-[150px_1fr]'}`}>
+        <div className={workspace ? 'ds-probe-detail' : `grid grid-cols-1 gap-4 ${isTablet ? 'sm:grid-cols-[220px_1fr]' : 'sm:grid-cols-[150px_1fr]'}`}>
           <div className={`mx-auto w-full ${isTablet ? 'h-[220px] max-w-[220px]' : 'h-[220px] max-w-[220px] sm:h-[150px] sm:max-w-[150px]'}`}>
             {isEdgeCenter ? (
               <EdgeCenterGraphic
@@ -886,7 +887,7 @@ export function ProbePanel({ isTablet, embedded = false }: { isTablet?: boolean;
               />
             )}
           </div>
-          <div className={`rounded-md border border-border bg-elevated/30 p-3 ${isTablet ? 'space-y-4' : 'space-y-2'}`}>
+          <fieldset disabled={!!running} className={`rounded-md border border-border bg-elevated/30 p-3 ${isTablet ? 'space-y-4' : 'space-y-2'}`}>
             <ParamRow isTablet={isTablet} label={__uiText("components.ProbePanel.prop_label.1", "Probe feed")} value={toDisplayInput(probeFeed, units, units === 'in' ? 2 : 0)}
               onChange={v => setProbeFeed(displayToMm(v, units))} unit={feedUnitLabel(units)} min={units === 'in' ? .1 : 1} />
             <ParamRow isTablet={isTablet} label={__uiText("components.ProbePanel.prop_label.2", "Max travel")} value={toDisplayInput(maxTravel, units, units === 'in' ? 3 : 1)}
@@ -905,7 +906,7 @@ export function ProbePanel({ isTablet, embedded = false }: { isTablet?: boolean;
               <ParamRow isTablet={isTablet} label={__uiText("components.ProbePanel.prop_label.8", "Slow feed")} value={toDisplayInput(slowFeed, units, units === 'in' ? 2 : 0)}
                 onChange={v => setSlowFeed(displayToMm(v, units))} unit={feedUnitLabel(units)} min={units === 'in' ? .1 : 1} />
             </>}
-          </div>
+          </fieldset>
         </div>
 
         <div className={`flex items-center gap-3 rounded-md border px-3 py-2 ${running ? 'border-warn/40 bg-warn/5 text-warn' : 'border-border bg-elevated/20 text-text-muted'}`}>
