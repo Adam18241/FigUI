@@ -5,6 +5,8 @@ import { buildFullTabletTabs, type TabletTabId } from '../lib/tabletTabs'
 import { DRO } from './DRO'
 import { TabletJogPad, OverridesPanel, SpindlePanel } from './JogPad'
 import { GCodeViewer } from './GCodeViewer'
+import { ProbePanel } from './ProbePanel'
+import { ManualATCPanel } from './ManualATCPanel'
 import { JobControl } from './JobControl'
 import { FileManager } from './FileManager'
 import { Macros } from './Macros'
@@ -12,7 +14,9 @@ import { Terminal } from './Terminal'
 import { PluginLauncher } from './PluginLauncher'
 import type { Plugin } from '../types'
 
-export function DarkScreenWorkspace({ tab, setTab, onSetup, onLaunchPanel }: {
+export function DarkScreenWorkspace({ tab, setTab, onSetup, onLaunchPanel, probeActive, onProbeActiveChange }: {
+  probeActive: boolean
+  onProbeActiveChange: (active: boolean) => void
   tab: TabletTabId
   setTab: (tab: TabletTabId) => void
   onSetup: () => void
@@ -26,8 +30,8 @@ export function DarkScreenWorkspace({ tab, setTab, onSetup, onLaunchPanel }: {
   const label = (id: TabletTabId) => tabs.find(t => t.id === id)?.label ?? id
   const validTab = tab === 'jog' || tabs.some(t => t.id === tab)
   useEffect(() => {
-    if (!validTab) setTab('viewer')
-  }, [validTab, setTab])
+    if (!validTab && !probeActive) setTab('viewer')
+  }, [validTab, setTab, probeActive])
   const group = ['files', 'macros', 'terminal', 'plugins'].includes(tab) ? 'files'
     : ['tooling', 'spindle', 'overrides'].includes(tab) ? 'tooling' : tab
   const primary = [
@@ -41,12 +45,12 @@ export function DarkScreenWorkspace({ tab, setTab, onSetup, onLaunchPanel }: {
   return (
     <div className="ds-workspace">
       <nav className="ds-tabs ds-primary">
-        {primary.map(item => <button key={item.id} aria-pressed={group === item.id}
+        {primary.map(item => <button key={item.id} aria-pressed={group === item.id} disabled={probeActive}
           onClick={() => setTab(item.id === 'tooling' && !hasTools ? 'overrides' : item.id)}>{item.label}</button>)}
-        <button onClick={onSetup}>{__uiText("components.DarkScreenWorkspace.setup.1", "Setup")}</button>
+        <button onClick={onSetup} disabled={probeActive}>{__uiText("components.DarkScreenWorkspace.setup.1", "Setup")}</button>
       </nav>
       <div className={`ds-content ds-content--${group}`}>
-        <aside className="ds-left">
+        <aside className="ds-left" inert={probeActive}>
           <DRO isTablet layout="workspace" />
           {tab !== 'viewer' && <JobControl />}
           {(tab === 'viewer' || tab === 'jog') && <OverridesPanel className="panel ds-overrides" isTablet />}
@@ -69,7 +73,9 @@ export function DarkScreenWorkspace({ tab, setTab, onSetup, onLaunchPanel }: {
             {tab === 'plugins' && <PluginLauncher isTablet onLaunchPanel={onLaunchPanel} activeLayout="tablet" />}
             {tab === 'spindle' && <SpindlePanel className="panel" isTablet />}
             {tab === 'overrides' && <OverridesPanel className="panel" isTablet />}
-            {(tab === 'probing' || tab === 'tooling') && <div className="panel p-4 flex flex-col gap-3">
+            {tab === 'probing' && <ProbePanel isTablet embedded workspace onCycleActiveChange={onProbeActiveChange} />}
+            {tab === 'tooling' && hasTools && <ManualATCPanel isTablet />}
+            {tab === 'tooling' && !hasTools && <div className="panel p-4 flex flex-col gap-3">
               <p>{__uiText("components.DarkScreenWorkspace.original_notice.1", "Use the original tablet layout for this operation until workspace lifecycle validation is complete.")}</p>
               <button className="btn btn-primary" onClick={original}>{__uiText("components.DarkScreenWorkspace.original.1", "Original tablet layout")}</button>
             </div>}
