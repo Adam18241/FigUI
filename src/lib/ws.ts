@@ -3,6 +3,7 @@ import { parseControllerSettingLine, parseGcStateLine, parseStatusReport } from 
 import { useMachineStore } from '../store'
 import { sendCommand } from './http'
 import { alarmCodeFromName } from './alarmCodes'
+import { parseProbeCapabilityLine, probeCapabilitiesFromStartup } from './probeCapabilities'
 import type { MachineStatus } from '../types'
 
 let socket: WebSocket | null = null
@@ -664,18 +665,6 @@ function consumeSilentLine(line: string): boolean {
 // Inbound line handling
 // ──────────────────────────────────────────────────────────────────────────
 
-type ProbeCapabilityReport = { kind: 'probe' | 'toolsetter'; enabled: boolean }
-
-function parseProbeCapabilityLine(line: string): ProbeCapabilityReport | null {
-  const match = line.match(/^\[MSG:INFO:\s*(Probe|Toolsetter)(?:\s+Pin:)?\s+(.+?)\]$/i)
-  if (!match) return null
-  const pin = match[2].trim().replace(/[\s_-]+/g, '').toUpperCase()
-  return {
-    kind: match[1].toLowerCase() as ProbeCapabilityReport['kind'],
-    enabled: pin !== '' && pin !== 'NOPIN' && pin !== 'VOID',
-  }
-}
-
 function isManualATCCapabilityLine(line: string) {
   return /^\[MSG:INFO:\s*ATC:\s*atc_manual\s*\]$/i.test(line)
 }
@@ -1034,12 +1023,8 @@ export async function sendStartupQueries(canContinue: () => boolean = () => true
     const hasFlood = /\[MSG:INFO:\s*Flood coolant/i.test(ssText)
     const hasManualATC = ssText.split('\n').some(raw => isManualATCCapabilityLine(raw.trim()))
     if (hasMist || hasFlood) useMachineStore.getState().updateControllerSettings({ hasMist, hasFlood })
-    const probeReports = ssText.split('\n')
-      .map(raw => parseProbeCapabilityLine(raw.trim()))
-      .filter((value): value is ProbeCapabilityReport => value != null)
     useMachineStore.getState().updateControllerSettings({
-      hasProbe: probeReports.some(report => report.kind === 'probe' && report.enabled),
-      hasToolsetter: probeReports.some(report => report.kind === 'toolsetter' && report.enabled),
+      ...probeCapabilitiesFromStartup(ssText),
       hasManualATC,
     })
     ssText.split('\n').forEach(raw => {
@@ -1208,3 +1193,4 @@ export function disconnect() {
     useMachineStore.getState().setConnected(false)
   }
 }
+

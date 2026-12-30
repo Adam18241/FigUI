@@ -1,3 +1,4 @@
+import { probeCycleSupported } from '../lib/probeCapabilities'
 import { uiText as __uiText, formatUi } from '../lib/i18n'
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, CircleDot, Crosshair, Pause, Play, Square, Target } from 'lucide-react'
@@ -525,7 +526,8 @@ export function ProbePanel({ isTablet, embedded = false, workspace = false, pref
   const tracked = useGCodeStore(s=>!!s.trackedJob)
   const senderBusy = useGCodeSenderStore(s=>['streaming','paused','draining'].includes(s.phase))
   const atcBusy = useManualAtcStore(s=>s.phase !== 'idle')
-  const canProbe = connected && status.state === 'Idle' && (!workspace || workspaceMotionPermissions({connected,statusReceived,state:status.state,
+  const startupPending = useMachineStore(s=>s.startupPending)
+  const canProbe = hasProbingInput && connected && (!workspace || !startupPending) && status.state === 'Idle' && (!workspace || workspaceMotionPermissions({connected,statusReceived,state:status.state,
     resetting,starting:false,jobTracked:tracked,senderBusy,atcBusy,sdFilename:status.sdFilename}).position)
 
 
@@ -803,6 +805,7 @@ export function ProbePanel({ isTablet, embedded = false, workspace = false, pref
     if (workspace && invalidFields.length) { setMessage(__uiText('components.ProbePanel.workspace_invalid.1','Correct the highlighted parameters before probing.')); return }
     if (workspace && useMachineStore.getState().status.pinState.includes('P')) { setMessage(__uiText('components.ProbePanel.workspace_clear_input.1','Release the probe input before starting.')); return }
     const machine=useMachineStore.getState()
+    if (!probeCycleSupported(machine.controllerSettings, selected) || (workspace && machine.startupPending)) return
     if (workspace && !workspaceMotionPermissions({connected:machine.connected,statusReceived:machine.statusReceived,state:machine.status.state,resetting:machine.controllerResetPending,starting:false,jobTracked:!!useGCodeStore.getState().trackedJob,senderBusy:['streaming','paused','draining'].includes(useGCodeSenderStore.getState().phase),atcBusy:useManualAtcStore.getState().phase!=='idle',sdFilename:machine.status.sdFilename}).position) return
     if (!canProbe || running || (toolsetterOnly && selected !== 'z-surface')
       || probeFeed <= 0 || maxTravel <= 0 || retract <= 0) return
@@ -881,7 +884,7 @@ export function ProbePanel({ isTablet, embedded = false, workspace = false, pref
   const selectedCycleUnavailable = toolsetterOnly && selected !== 'z-surface'
   const canRunSelectedCycle = canProbe && !selectedCycleUnavailable && (!workspace || invalidFields.length===0 && !status.pinState.includes('P'))
 
-  if (!hasProbingInput) return null
+  if (!hasProbingInput && !workspace && !running) return null
 
   return (
     <div className={workspace ? 'panel ds-probe' : embedded ? '' : 'panel'}>
@@ -901,7 +904,7 @@ export function ProbePanel({ isTablet, embedded = false, workspace = false, pref
             <optgroup label={__uiText("components.ProbePanel.single_surface.1.fig08_1", "Single surface")}>{CYCLES.filter(c=>c.group==='edge').map(c=><option key={c.id} value={c.id} disabled={toolsetterOnly && c.id!=='z-surface'}>{c.label}</option>)}</optgroup>
             <optgroup label={__uiText("components.ProbePanel.center_finding.1.fig08_1", "Center finding")}>{CYCLES.filter(c=>c.group==='center').map(c=><option key={c.id} value={c.id} disabled={toolsetterOnly}>{c.label}</option>)}</optgroup>
           </select></label>
-          <div className="ds-probe-signal"><span>{__uiText('components.ProbePanel.workspace_input.1','Probe input')}</span><strong className={connected && statusReceived ? status.pinState.includes('P') ? 'ds-status-warning ds-probe-triggered' : 'ds-probe-clear' : ''}>{!connected || !statusReceived ? '—' : status.pinState.includes('P') ? __uiText('components.ProbePanel.workspace_triggered.1','Triggered') : __uiText('components.ProbePanel.workspace_inactive.1','Inactive')}</strong></div>
+          <div className="ds-probe-signal"><span>{__uiText('components.ProbePanel.workspace_input.1','Probe input')}</span><strong className={connected && statusReceived && hasProbingInput && !startupPending ? status.pinState.includes('P') ? 'ds-status-warning ds-probe-triggered' : 'ds-probe-clear' : ''}>{!connected || !statusReceived ? '—' : !hasProbingInput || startupPending ? __uiText('components.ProbePanel.not_confirmed.1','Not confirmed') : status.pinState.includes('P') ? __uiText('components.ProbePanel.workspace_triggered.1','Triggered') : __uiText('components.ProbePanel.workspace_inactive.1','Inactive')}</strong></div>
         </div> : <>
         <div>
           <div className="text-[13px] font-bold uppercase tracking-[.12em] text-text-dim mb-2">{__uiText("components.ProbePanel.single_surface.1", "Single surface")}</div>
@@ -973,14 +976,14 @@ export function ProbePanel({ isTablet, embedded = false, workspace = false, pref
 
         <div className={`flex items-center gap-3 rounded-md border px-3 py-2 ${running ? 'border-warn/40 bg-warn/5 text-warn' : 'border-border bg-elevated/20 text-text-muted'}`}>
           {running ? <CircleDot className="shrink-0" size={18} /> : <Crosshair className="shrink-0" size={18} />}
-          <span className={`${isTablet ? 'text-xl' : 'text-base'} flex-1`}>{workspace && invalidFields.length ? __uiText('components.ProbePanel.workspace_invalid.1.fig08_2','Correct the highlighted parameters before probing.') : workspace && !running && statusReceived && status.pinState.includes('P') ? __uiText('components.ProbePanel.workspace_clear_input.2','Release the probe input before starting.') : message}{workspace && contact && <small className="ds-probe-contact">{__uiText('components.ProbePanel.last_contact.1','Last reported contact')}: X {toDisplayInput(contact.x,units,3)} · Y {toDisplayInput(contact.y,units,3)} · Z {toDisplayInput(contact.z,units,3)} {units}</small>}</span>
+          <span className={`${isTablet ? 'text-xl' : 'text-base'} flex-1`}>{workspace && !running && startupPending ? __uiText('components.ProbePanel.checking_config.1','Checking controller probe configuration…') : workspace && !running && !hasProbingInput ? __uiText('components.ProbePanel.config_missing.1','No probe or toolsetter pin confirmed. Check Setup → Machine Config → Probe. Cycle preview only.') : workspace && invalidFields.length ? __uiText('components.ProbePanel.workspace_invalid.1.fig08_2','Correct the highlighted parameters before probing.') : workspace && !running && statusReceived && status.pinState.includes('P') ? __uiText('components.ProbePanel.workspace_clear_input.2','Release the probe input before starting.') : message}{workspace && contact && <small className="ds-probe-contact">{__uiText('components.ProbePanel.last_contact.1','Last reported contact')}: X {toDisplayInput(contact.x,units,3)} · Y {toDisplayInput(contact.y,units,3)} · Z {toDisplayInput(contact.z,units,3)} {units}</small>}</span>
         </div>
 
         <div className="flex gap-2">
           <button className={`btn flex-1 justify-center font-semibold gap-2 ${isTablet ? 'h-16 text-xl' : 'h-11 text-base'} ${canRunSelectedCycle && !running ? 'btn-warn' : 'btn-ghost'}`}
             onClick={runProbe} disabled={!canRunSelectedCycle || !!running}>
             <Target size={isTablet ? 22 : 17} />
-            {running ? probeHeld ? __uiText("components.ProbePanel.cycle_held.1", "Cycle held") : __uiText("components.ProbePanel.cycle_active.1", "Cycle active") : workspace && invalidFields.length ? __uiText('components.ProbePanel.workspace_parameters.1','Check parameters') : selectedCycleUnavailable ? __uiText("components.ProbePanel.general_probe_required.1", "General probe required") : canProbe ? formatUi(__uiText("components.ProbePanel.dynamic.2", "Run {v0}"), { v0: selectedCycle.label }) : connected ? __uiText("components.ProbePanel.machine_not_idle.1", "Machine not Idle") : __uiText("components.ProbePanel.controller_offline.1", "Controller offline")}
+            {running ? probeHeld ? __uiText("components.ProbePanel.cycle_held.1", "Cycle held") : __uiText("components.ProbePanel.cycle_active.1", "Cycle active") : workspace && connected && startupPending ? __uiText('components.ProbePanel.checking_config.2','Checking configuration') : workspace && connected && !hasProbingInput ? __uiText('components.ProbePanel.no_input.1','Probe input required') : workspace && invalidFields.length ? __uiText('components.ProbePanel.workspace_parameters.1','Check parameters') : selectedCycleUnavailable ? __uiText("components.ProbePanel.general_probe_required.1", "General probe required") : canProbe ? formatUi(__uiText("components.ProbePanel.dynamic.2", "Run {v0}"), { v0: selectedCycle.label }) : connected ? __uiText("components.ProbePanel.machine_not_idle.1", "Machine not Idle") : __uiText("components.ProbePanel.controller_offline.1", "Controller offline")}
           </button>
           {running && !probeHeld && <button
             className={`btn btn-danger justify-center gap-2 ${isTablet ? 'h-16 px-6 text-xl' : 'h-11 px-4'}`}

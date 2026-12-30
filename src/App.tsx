@@ -561,7 +561,8 @@ function AppContent() {
     if (phase !== 'ready' || !connected) return
     return scheduleControllerStartup(async canContinue => {
       if (!await sendStartupQueries(canContinue)) return false
-      await loadControllerConfigSettings().catch(() => {})
+      // Refresh capability evidence on each connection; do not reuse a prior controller pin assignment.
+      await loadControllerConfigSettings(true).catch(() => {})
       if (!canContinue()) return false
       if (!macrosLoaded.current) {
         const data = await loadMacroCfg()

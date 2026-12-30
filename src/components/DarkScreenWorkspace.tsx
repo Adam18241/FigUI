@@ -32,9 +32,8 @@ export function DarkScreenWorkspace({ tab, setTab, onSetup, onLaunchPanel, probe
   onLaunchPanel?: (plugin: Plugin) => void
 }) {
   const settings = useMachineStore(s => s.controllerSettings)
-  const hasProbe = Boolean(settings.hasProbe || settings.hasToolsetter)
   const hasTools = settings.hasManualATC === true
-  const tabs = buildFullTabletTabs(hasProbe, Boolean(settings.spindleMax), hasTools)
+  const tabs = buildFullTabletTabs(true, Boolean(settings.spindleMax), hasTools)
   const label = (id: TabletTabId) => tabs.find(t => t.id === id)?.label ?? id
   const [camDraft, setCamDraft] = useState(initialCamDraft)
   const [camStage,setCamStage]=useState<Stage>('geometry')
@@ -56,7 +55,7 @@ export function DarkScreenWorkspace({ tab, setTab, onSetup, onLaunchPanel, probe
   const primary = [
     { id: 'viewer' as const, label: __uiText("components.DarkScreenWorkspace.run.1", "Run"), Icon: Monitor },
     { id: 'jog' as const, label: __uiText("components.DarkScreenWorkspace.jog.1", "Jog"), Icon: Crosshair },
-    ...(hasProbe ? [{ id: 'probing' as const, label: label('probing'), Icon: Target }] : []),
+    { id: 'probing' as const, label: label('probing'), Icon: Target },
     { id: 'operations' as const, label: __uiText('components.DarkScreenWorkspace.operations.1', 'Operations'), Icon: ListStart },
     { id: 'tool-library' as const, label: __uiText("components.DarkScreenWorkspace.tools.1", "Tools"), Icon: Wrench },
     { id: 'files' as const, label: label('files'), Icon: FolderOpen },
@@ -105,7 +104,7 @@ export function DarkScreenWorkspace({ tab, setTab, onSetup, onLaunchPanel, probe
             {tab === 'overrides' && <OverridesPanel className="panel ds-overrides-full" isTablet workspace />}
             {tab === 'probing' && <ProbePanel isTablet embedded workspace preferZ={preferZ} onPreferredCycleHandled={()=>setPreferZ(false)} onCycleActiveChange={onProbeActiveChange} />}
             {tab === 'tool-library' && <WorkspaceToolLibrary tools={tools} onChange={saveTools} onUse={selectCamTool}/>}
-            {tab === 'tooling' && <WorkspaceTools hasTools={hasTools} hasProbe={hasProbe} hasSpindle={Boolean(settings.spindleMax)} onProbe={()=>{setPreferZ(true);setTab('probing')}} onSpindle={()=>setTab('spindle')} onJog={()=>setTab('jog')}/>}
+            {tab === 'tooling' && <WorkspaceTools hasTools={hasTools} hasSpindle={Boolean(settings.spindleMax)} onProbe={()=>{setPreferZ(true);setTab('probing')}} onSpindle={()=>setTab('spindle')} onJog={()=>setTab('jog')}/>}
 
           </div>
         </section>
@@ -151,7 +150,7 @@ function WorkspaceStatus({tab}: {tab:TabletTabId}) {
   </footer>
 }
 
-function WorkspaceTools({hasTools,hasProbe,hasSpindle,onProbe,onSpindle,onJog}: {hasTools:boolean;hasProbe:boolean;hasSpindle:boolean;onProbe:()=>void;onSpindle:()=>void;onJog:()=>void}) {
+function WorkspaceTools({hasTools,hasSpindle,onProbe,onSpindle,onJog}: {hasTools:boolean;hasSpindle:boolean;onProbe:()=>void;onSpindle:()=>void;onJog:()=>void}) {
   const tool = useMachineStore(s=>s.connected && s.statusReceived ? s.status.gcodeModes?.tool : undefined)
   const settings = useMachineStore(s=>s.controllerSettings)
   return <div className="panel ds-tool-setup">
@@ -169,7 +168,7 @@ function WorkspaceTools({hasTools,hasProbe,hasSpindle,onProbe,onSpindle,onJog}: 
     </div>
     <div className="ds-tool-actions">
       <button className="btn btn-ghost" onClick={onJog}>{__uiText("components.DarkScreenWorkspace.jog_to_reference.1","Position / zero in Jog")}</button>
-      {hasProbe && <button className="btn btn-ghost" onClick={onProbe}>{__uiText("components.DarkScreenWorkspace.probe_z_reference.1","Probe Z reference")}</button>}
+      <button className="btn btn-ghost" onClick={onProbe}>{__uiText("components.DarkScreenWorkspace.probe_z_reference.1","Probe Z reference")}</button>
       {hasSpindle && <button className="btn btn-ghost" onClick={onSpindle}>{__uiText("components.DarkScreenWorkspace.spindle_control.1","Spindle control")}</button>}
     </div>
     {hasTools ? <ManualATCPanel isTablet workspace/> : <p className="ds-tool-notice">{__uiText("components.DarkScreenWorkspace.manual_tool_notice.1","Manual tool-change support is not reported. Set the tool reference using Jog or the available probing cycle.")}</p>}

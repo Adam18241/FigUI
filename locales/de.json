@@ -1764,5 +1764,10 @@
   "components.DarkScreenWorkspace.tool_library.1": "Tool library",
   "components.DarkScreenWorkspace.modes_fig09.1": "Modes",
   "components.OperationsPanel.tool_mismatch.1": "Selected tool type does not match the operation. Select a suitable tool or enter the diameter manually.",
-  "components.DarkScreenWorkspace.probe_z_reference.1": "Probe Z reference"
+  "components.DarkScreenWorkspace.probe_z_reference.1": "Probe Z reference",
+  "components.ProbePanel.not_confirmed.1": "Not confirmed",
+  "components.ProbePanel.checking_config.1": "Checking controller probe configuration…",
+  "components.ProbePanel.config_missing.1": "No probe or toolsetter pin confirmed. Check Setup → Machine Config → Probe. Cycle preview only.",
+  "components.ProbePanel.checking_config.2": "Checking configuration",
+  "components.ProbePanel.no_input.1": "Probe input required"
 }

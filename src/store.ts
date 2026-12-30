@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { probeCapabilitiesFromConfig } from './lib/probeCapabilities'
 import type {
   MachineStatus,
   MachineState,
@@ -328,6 +329,7 @@ export const useMachineStore = create<Store>((set) => ({
   setConnected: (connected) => set(state => ({
     connected,
     statusReceived: false,
+    controllerSettings: { ...state.controllerSettings, hasProbe: undefined, hasToolsetter: undefined },
     parkPendingUntil: null,
     // A new socket has not yet confirmed the controller's current state.
     ...(connected ? { status: { ...state.status, state: 'Unknown' as const } } : {}),
@@ -430,6 +432,7 @@ export const useMachineStore = create<Store>((set) => ({
       controllerSettings: {
         ...state.controllerSettings,
         ...deriveControllerSettingsFromFluidNCSettings(controllerConfigSettings),
+        ...probeCapabilitiesFromConfig(controllerConfigSettings, state.controllerSettings),
       },
     })),
 
@@ -522,3 +525,4 @@ export const stateBg = (state: MachineState): string => {
 
 export const activePosition = (status: MachineStatus, mode: PositionMode): Position =>
   mode === 'MPos' ? status.mpos : status.wpos
+

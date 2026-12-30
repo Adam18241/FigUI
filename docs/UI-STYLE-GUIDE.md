@@ -112,3 +112,15 @@ FIG-08 software validation at 1024×650, 1024×768, 1180×820 and 1366×1024 is 
 - Machine setup uses selectable reported axis summaries and direct Motion, Homing, Limits and Motor/I/O shortcuts where actual data exists. Original configuration editing, validation and raw access remain available. No invented values or implied hardware.
 - Show an active job's program identity outside Run; work coordinates and live inputs remain visible. Guard new jog/spindle/probe starts against stale, reset, active job/sender or ATC state. Stop/cancel functions remain available as appropriate.
 - Keep the canonical iPad landscape checks at 1024×650, 1024×768, 1180×820 and 1366×1024. Test every cycle, operation stage, tool editor, file utility and setup navigation in addition to key workflows. These checks cannot establish physical machine safety or iPad Safari behavior.
+
+### FIG-09A primary navigation capability rule
+
+In the purpose-built DarkScreen workspace, Probing is a permanent primary tab,
+including while offline, during capability discovery, or with no confirmed probe
+input. The workspace still shows the procedure and parameters for preview.
+Configuration availability changes execution permissions and explicit status, not
+the primary navigation. Probe and toolsetter capabilities come from fresh
+controller reports and reported configuration; unassigned, unknown or conflicting
+pin evidence does not allow motion. Toolsetter-only controllers permit the Z
+surface reference cycle only. The original upstream layouts retain their existing
+capability-dependent behavior.
