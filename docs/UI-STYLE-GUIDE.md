@@ -1,0 +1,89 @@
+# FigUI custom workspace — UI style guide
+
+**Revision 1.0 | FIG-02A | 2026-12-31**
+
+This is the normative design standard for the custom iPad workspace in Adam18241/FigUI. Read before every UI pass. It supersedes FIG-01's allowance for routine internal scrolling in the custom workspace; original upstream layouts remain unchanged. Functional parity and safe machine operation take precedence over cosmetics.
+
+## 1. Design intent
+
+A dedicated industrial CNC HMI, not a responsive website. Inspired by Mach3 PA DarkScreen: compact dark graphite panels, crisp rectangular controls, high-contrast numerical readouts, restrained blue accents and explicit machine-state colours. Use original artwork and CSS, not copied proprietary screen assets. Retain FigUI's controller integration, configuration, job tracking, plugins and safeguards. Never substitute simulated data in live mode.
+
+## 2. Navigation and viewport
+
+- Landscape iPad is the primary target. Design at 1024×768 CSS px first; also validate 1180×820, 1366×1024 and actual Safari available viewport with browser chrome and safe areas.
+- One persistent header, one horizontal primary tab strip, one flexible workspace and one persistent status/control strip. No hamburger menu for primary tasks.
+- Primary tabs in order: Run, Jog, Probing, Operations, Tools, Files, Setup. Operations is introduced only when functional; capability-dependent tools show an explicit unavailable state or are omitted consistently.
+- Tabs switch workspace content without reloading, reconnecting or resetting state. Keep active tab visually unmistakable. Subtabs and paginated groups are preferred to long forms.
+- No page scrolling, nested scrolling panels or browser zoom in the custom operating workspace. Use bounded pagination, fixed rows, page selectors, search/filter and progressive disclosure instead. Editors, terminal history and file lists use explicit paging/navigation; if a third-party plugin or original Studio cannot fit, offer an explicitly identified original-layout escape rather than clipping or silently dropping functionality.
+- Disable accidental browser pinch/double-tap zoom, text selection on controls, drag ghosts and overscroll where supported. Do not disable text editing, keyboard input, selection/copy in editors or deliberate toolpath zoom/pan. Browser/OS accessibility zoom must not be defeated; Safari limitations require device verification.
+- Use viewport-aware sizing, safe-area insets, min-height:0 and min-width:0. Never shrink the entire interface to fit. Unsupported portrait/compact sizes offer a clear landscape prompt or original layout. During active operations, do not remount critical components on orientation change.
+- Support standalone/home-screen operation where available. No website-style banners, links as primary controls, hover-only actions, decorative animation or unexpected navigation.
+
+## 3. Visual system
+
+Proposed initial tokens (sRGB hex; tune against actual iPad screenshots, not claimed exact PA DarkScreen colours):
+
+| Token | Value | Use |
+|---|---|---|
+| canvas | #111519 | application background |
+| surface | #1B2127 | cards and panels |
+| raised | #252C33 | header, tabs, controls |
+| input | #0D1216 | editable fields and DRO background |
+| border | #414B55 | panel boundaries |
+| text | #E6EBEF | primary text |
+| muted | #A8B5BF | labels and secondary data |
+| accent | #75B8D9 | selection, focus, toolpath |
+| selected | #294B60 | active tab fill |
+| dro | #7BE4C4 | coordinate digits |
+| ready | #50D890 | connected/ready indicator |
+| start | #235B42 | cycle start fill |
+| hold | #F4C46A | hold/warning indicator |
+| stop | #7E3535 | stop action fill |
+| alarm | #FF8585 | alarm text/icon |
+
+Use semantic CSS variables, not scattered literal colours. Keep original themes selectable. Verify contrast of actual foreground/background pairs (4.5:1 normal text, 3:1 large text and meaningful UI boundaries); never encode state solely in colour. Red is reserved for stop/alarm/destructive actions, amber for hold/warning, green for ready/start; neutral grey for unavailable controls. Selected and pressed states must be distinguishable from disabled. No glossy gradients, excessive shadows or rounded consumer-style pills.
+
+Typography: system sans-serif, tabular monospaced DROs. Starting targets: 14–16px body, 12–13px secondary labels, 15–18px section titles, 30–42px DRO digits; never use tiny text to solve overflow. Use consistent units, decimal precision and explicit coordinate frame. Uppercase short control labels only.
+
+Geometry: 4px spacing grid; 8–12px panel gaps, 12px panel padding, 4–6px corner radii, 1px borders. Align card edges and bottoms. Minimum 44×44 CSS px touch targets; prefer 48–56px for routine controls and larger separated motion controls. Icons supplement text, not replace ambiguous actions. Avoid unnecessary cards, redundant titles and decorative borders.
+
+## 4. Workspace specification
+
+| Tab | Primary content | Graphical requirement |
+|---|---|---|
+| Run | DRO, job state, toolpath, cycle controls, feed/spindle overrides | Existing interactive toolpath, live position, progress and clear loaded-file identity |
+| Jog | DRO, axis jog, increments, feed, homing, work zero | Spatially arranged axis controls, axis orientation and active direction feedback |
+| Probing | Cycle selection, parameters, result and existing probe execution | Cycle-specific plan/side diagrams showing contact surface, direction, retract, dimensions and selected datum; distinguish commanded from measured |
+| Operations | Facing, contour, pocket/slot, boring, drilling and circular patterns as supported | Parameter-linked dimensioned geometry and toolpath preview, validation, explicit generation and review before execution |
+| Tools | Existing tool setting/change capabilities and tool data where supported | Tool geometry, length/diameter, toolsetter and change sequence illustration |
+| Files | Existing controller/local file management, macros, terminal and plugin entry | Fixed-height paged list, selected-file details, preview where available; explicit upload/delete confirmations |
+| Setup | Existing configuration Studio, firmware and application preferences | Graphical machine/axis topology, homing/limits, spindle, probe, I/O and connection diagrams where data supports them; structured fields, validation, dirty state and guarded save/restart |
+
+Run and Jog share authoritative DRO and status values. Setup is graphical-first, not a raw YAML editor replacement: retain advanced/raw access and existing validation. Do not invent configuration values or capabilities. Graphical controls must reflect real state and use existing command paths. Every graphic has labels, units and a useful empty/error state. Use SVG/CSS for lightweight diagrams and existing viewer for toolpaths; avoid new rendering dependencies unless justified.
+
+## 5. Interaction and machine safety
+
+- Persistent machine state, connection state, active job and hold/stop access across tabs; do not label software stop as a physical emergency stop.
+- Reuse existing FigUI motion, job, probing and configuration safeguards. No automatic motion on tab entry, preview, parameter change or reconnect.
+- Preserve continuous jog release/cancel on pointer up/cancel, blur, backgrounding and navigation; never leave a hidden keyboard jog handler active.
+- Active probe lifecycle and response subscriptions must survive navigation or explicitly prevent unsafe transitions. Never silently abandon a cycle.
+- Preserve global HoldPrompt, ManualATCPrompt, reconnect/restart overlays and settings close guard. No confirmation bypass to achieve fewer taps.
+- Clearly distinguish disabled, pending, active, success, alarm, disconnected and stale data. Do not show stale position as live.
+- Use native-feeling dialogs and numeric entry; keyboard appearance must not hide required confirmation or cancellation controls. Confirm destructive writes/deletes and job start according to existing safeguards.
+- Maintain plugin access and original layout fallback. No feature is considered migrated until equivalent real-controller behaviour is demonstrated.
+
+## 6. Implementation and review gates
+
+1. FIG-02B: implement optional theme only; verify theme persistence, contrast, CSS mangling and original themes.
+2. FIG-03: optional shell and viewport contract, navigation and global controls; resolve lifecycle ownership before exposing active operations.
+3. FIG-04–06: migrate existing panels and graphical setup/probing with functional parity.
+4. FIG-07: graphical CAM only after baseline workflows pass.
+5. FIG-08: real iPad and machine validation.
+
+For every pass: record changed files, screenshots at target viewport sizes, overflow/zoom checks, touch targets, state/contrast checks, functional regression results, npm test/build/build:esp32, compressed bytes and delta, unresolved issues and rollback reference. Use existing 178 KiB warning and 3 KiB growth warning; do not treat these as verified hardware capacity. Keep upstream main pristine, commit to develop, retain versioned deployment rollback and do not publish unverified artifacts.
+
+Acceptance: no clipped controls, no routine scroll or browser zoom, no fake functionality, no duplicated controller logic, no inaccessible safety prompts, no lost upstream features. Test real Safari in browser and standalone modes; automated viewport tests do not establish hardware safety.
+
+## 7. Decisions and open items
+
+Palette, spacing, target viewports and tab ordering are initial design defaults. Exact iPad model and final palette require visual review. Original FigUI remains selectable. Strict no-scroll applies to the custom workspace, not upstream fallback. Intentional graphical zoom is distinct from browser page zoom. No runtime implementation or test execution is part of this document revision.
