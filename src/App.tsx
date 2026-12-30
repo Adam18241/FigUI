@@ -293,7 +293,7 @@ function AppContent() {
   const clearTerminal = useTerminalStore(s => s.clear)
   const machineState = useMachineStore(s => s.status.state)
   const activeLayout = useActiveLayout(layoutMode)
-  const { isCompactLandscape } = useViewportMetrics()
+  const { isCompactLandscape, isPortrait } = useViewportMetrics()
   const compactLandscapeScroll = isCompactLandscape && activeLayout === 'tablet'
   const loadGCodeFile = useGCodeStore(s => s.loadFile)
   const restoreRunningFile = useGCodeStore(s => s.restoreRunningFile)
@@ -931,7 +931,7 @@ function AppContent() {
 
 
       {!fullPlugin && activeLayout === 'tablet' && (
-        layoutMode === 'tabbed' && !isCompactLandscape && !jogPlugin && !workspacePlugin && !controlsPlugin ? (
+        layoutMode === 'tabbed' && !isPortrait && !isCompactLandscape && !jogPlugin && !workspacePlugin && !controlsPlugin ? (
           <DarkScreenWorkspace tab={tabletTab} setTab={setTabletTab} onSetup={() => setSettingsOpen(true)} onLaunchPanel={handleLaunchPanel} />
         ) : <TabletMainShell
           tabletTab={tabletTab}
