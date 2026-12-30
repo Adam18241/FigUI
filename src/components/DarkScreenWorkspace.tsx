@@ -67,7 +67,7 @@ export function DarkScreenWorkspace({ tab, setTab, onSetup, onLaunchPanel, probe
           <div className={`ds-panel ds-panel--${tab}`} key={tab}>
             {tab === 'viewer' && <GCodeViewer isTablet className="flex-1 min-h-0" />}
             {tab === 'jog' && <TabletJogPad />}
-            {tab === 'files' && <FileManager isTablet />}
+            {tab === 'files' && <FileManager isTablet workspace />}
             {tab === 'macros' && <Macros isTablet />}
             {tab === 'terminal' && <Terminal />}
             {tab === 'plugins' && <PluginLauncher isTablet onLaunchPanel={onLaunchPanel} activeLayout="tablet" />}
