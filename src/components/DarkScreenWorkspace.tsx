@@ -50,7 +50,7 @@ export function DarkScreenWorkspace({ tab, setTab, onSetup, onLaunchPanel, probe
         <button onClick={onSetup} disabled={probeActive}>{__uiText("components.DarkScreenWorkspace.setup.1", "Setup")}</button>
       </nav>
       <div className={`ds-content ds-content--${group}`}>
-        <aside className="ds-left" inert={probeActive}>
+        <aside className="ds-left" ref={node => { if (node) node.inert = probeActive }}>
           <DRO isTablet layout="workspace" />
           {tab !== 'viewer' && <JobControl />}
           {(tab === 'viewer' || tab === 'jog') && <OverridesPanel className="panel ds-overrides" isTablet />}
@@ -85,3 +85,4 @@ export function DarkScreenWorkspace({ tab, setTab, onSetup, onLaunchPanel, probe
     </div>
   )
 }
+

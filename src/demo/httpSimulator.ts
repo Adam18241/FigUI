@@ -1,5 +1,7 @@
 import { listDir, diskStats, getFile, setFile, deleteEntry, renameEntry } from './fileSystem'
 import { handleTextCommand } from './machine'
+import { makeDemoTreeSettings, applyDemoSetting } from './configSettings'
+import type { FluidNCSetting } from '../types'
 
 const ESP800 = [
   'FW version:FluidNC v4.0.0-sim',
@@ -13,7 +15,7 @@ const ESP800 = [
   'axis:3',
 ].join('#')
 
-const ESP400 = JSON.stringify({ EEPROM: [
+const demoSettings: FluidNCSetting[] = [
   { F:'nvs', P:'WiFi/Mode',               H:'WiFi/Mode',               T:'B', V:'1',        M:'0', S:'0',      O:[{OFF:0},{STA:1},{AP:2}] },
   { F:'nvs', P:'Hostname',                H:'Hostname',                T:'S', V:'fluidnc-sim', M:'0', S:'32' },
   { F:'nvs', P:'HTTP/Enable',             H:'HTTP/Enable',             T:'B', V:'1',        M:'0', S:'0',      O:[{Disabled:0},{Enabled:1}] },
@@ -33,7 +35,8 @@ const ESP400 = JSON.stringify({ EEPROM: [
   { F:'nvs', P:'Grbl/HomingCycleEnable',  H:'Grbl/HomingCycleEnable',  T:'B', V:'1',        M:'0', S:'0',      O:[{Disabled:0},{Enabled:1}] },
   { F:'nvs', P:'Grbl/HardLimitsEnable',   H:'Grbl/HardLimitsEnable',   T:'B', V:'0',        M:'0', S:'0',      O:[{Disabled:0},{Enabled:1}] },
   { F:'nvs', P:'Grbl/SoftLimitsEnable',   H:'Grbl/SoftLimitsEnable',   T:'B', V:'0',        M:'0', S:'0',      O:[{Disabled:0},{Enabled:1}] },
-]})
+  ...makeDemoTreeSettings(),
+]
 
 function ok(body: string, type = 'text/plain'): Response {
   return new Response(body, { status: 200, headers: { 'Content-Type': type } })
@@ -64,7 +67,8 @@ async function handleCommand(params: URLSearchParams): Promise<Response> {
     WebSocketPort: '8081', WebSocketIP: 'demo.sim', HostName: 'fluidnc-sim',
     Authentication: 'Disabled', Axisletters: 'XYZ',
   } }), 'application/json')
-  if (plain === '[ESP400]') return ok(ESP400, 'application/json')
+  if (plain === '[ESP400]') return ok(JSON.stringify({ EEPROM: demoSettings }), 'application/json')
+  if (plain.startsWith('[ESP401]')) return ok(applyDemoSetting(demoSettings, plain) ? 'ok' : 'error:3')
   // Route controller commands ($SS, $$, …) through the simulated machine so
   // startup queries see the same response lines as real FluidNC.
   const lines: string[] = []
@@ -215,3 +219,4 @@ export function installXhrInterceptor(): void {
     })
   }
 }
+

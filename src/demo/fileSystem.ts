@@ -50,7 +50,19 @@ axes:
     max_rate_mm_per_min: 5000
     acceleration_mm_per_sec2: 200
     max_travel_mm: 300
+    soft_limits: false
+    homing:
+      cycle: 2
+      positive_direction: false
+      mpos_mm: 0
+      feed_mm_per_min: 100
+      seek_mm_per_min: 500
     motor0:
+      limit_neg_pin: gpio.32:low:pu
+      limit_pos_pin: no_pin
+      limit_all_pin: no_pin
+      hard_limits: false
+      pulloff_mm: 2
       stepstick:
         step_pin: gpio.12
         direction_pin: gpio.14
@@ -60,7 +72,19 @@ axes:
     max_rate_mm_per_min: 5000
     acceleration_mm_per_sec2: 200
     max_travel_mm: 300
+    soft_limits: false
+    homing:
+      cycle: 2
+      positive_direction: false
+      mpos_mm: 0
+      feed_mm_per_min: 100
+      seek_mm_per_min: 500
     motor0:
+      limit_neg_pin: gpio.33:low:pu
+      limit_pos_pin: no_pin
+      limit_all_pin: no_pin
+      hard_limits: false
+      pulloff_mm: 2
       stepstick:
         step_pin: gpio.26
         direction_pin: gpio.27
@@ -70,10 +94,34 @@ axes:
     max_rate_mm_per_min: 1500
     acceleration_mm_per_sec2: 80
     max_travel_mm: 100
+    soft_limits: false
+    homing:
+      cycle: 1
+      positive_direction: true
+      mpos_mm: 0
+      feed_mm_per_min: 100
+      seek_mm_per_min: 500
     motor0:
+      limit_neg_pin: no_pin
+      limit_pos_pin: gpio.25:low:pu
+      limit_all_pin: no_pin
+      hard_limits: false
+      pulloff_mm: 2
       stepstick:
         step_pin: gpio.15
-        direction_pin: gpio.2
+        direction_pin: gpio.4
+
+PWM:
+  output_pin: gpio.13
+  enable_pin: no_pin
+  direction_pin: no_pin
+  pwm_hz: 5000
+  speed_map: 0=0% 24000=100%
+probe:
+  pin: gpio.34:low
+  toolsetter_pin: no_pin
+  check_mode_start: false
+  hard_stop: false
 ` }],
 ])
 
@@ -123,3 +171,4 @@ export function diskStats() {
   for (const [, e] of fs) used += new TextEncoder().encode(e.content).length
   return { total, used, occupation: Math.round((used / total) * 100) }
 }
+

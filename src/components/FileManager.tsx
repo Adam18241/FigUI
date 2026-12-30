@@ -1441,9 +1441,9 @@ export function FileManager({ isTablet, workspace = false }: { isTablet?: boolea
 
       {workspace && result && pageCount > 1 && (
         <div className="ds-file-pages">
-          <button className="btn btn-ghost" disabled={currentPage === 0} onClick={() => setFilePage(currentPage - 1)} aria-label="Previous page">‹</button>
+          <button className="btn btn-ghost" disabled={currentPage === 0} onClick={() => setFilePage(currentPage - 1)} aria-label={__uiText("components.FileManager.previous_page.1", "Previous page")}>‹</button>
           <span className="font-mono" aria-live="polite">{currentPage + 1} / {pageCount}</span>
-          <button className="btn btn-ghost" disabled={currentPage + 1 >= pageCount} onClick={() => setFilePage(currentPage + 1)} aria-label="Next page">›</button>
+          <button className="btn btn-ghost" disabled={currentPage + 1 >= pageCount} onClick={() => setFilePage(currentPage + 1)} aria-label={__uiText("components.FileManager.next_page.1", "Next page")}>›</button>
         </div>
       )}
       {result && (
@@ -1556,3 +1556,4 @@ export function FileManager({ isTablet, workspace = false }: { isTablet?: boolea
     </div>
   );
 }
+

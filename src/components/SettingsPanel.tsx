@@ -42,6 +42,8 @@ import {
   updateControllerConfigSetting,
 } from "../lib/controllerConfig";
 import { LimitsTab } from "./LimitsTab";
+import { MachineConfigView } from "./MachineConfigView";
+import { isSpindleSection } from "../lib/machineConfigViews";
 import { useViewportMetrics } from "../lib/viewport";
 
 type Setting = FluidNCSetting;
@@ -98,6 +100,7 @@ const TREE_PREFIX_TO_SUBCAT: Record<string, string> = {
   sdcard: "SD Card",
   coolant: "Coolant",
   probe: "Probe",
+  control: "Control inputs",
   macros: "Macros",
   start: "Startup",
   parking: "Parking",
@@ -110,7 +113,9 @@ const SUBCAT_ORDER = [
   "Stepping",
   "Startup",
   "Parking",
+  "Spindle",
   "Probe",
+  "Control inputs",
   "Coolant",
   "Macros",
   "UART",
@@ -120,6 +125,8 @@ const SUBCAT_ORDER = [
 
 const SETTING_SECTION_NAMES: Record<string, string> = {
   "General": __uiText("components.SettingsPanel.section_name.1", "General"),
+  "Spindle": __uiText("components.SettingsPanel.spindle_section.1", "Spindle"),
+  "Control inputs": __uiText("components.SettingsPanel.control_section.1", "Control inputs"),
   "Axes": __uiText("components.SettingsPanel.section_name.2", "Axes"),
   "Stepping": __uiText("components.SettingsPanel.section_name.3", "Stepping"),
   "Startup": __uiText("components.SettingsPanel.section_name.4", "Startup"),
@@ -139,7 +146,7 @@ function settingSectionName(value: string): string {
 }
 function treeSubcat(path: string): string {
   const seg = path.split("/").filter(Boolean)[0] ?? "";
-  return TREE_PREFIX_TO_SUBCAT[seg] ?? "General";
+  return isSpindleSection(path) ? "Spindle" : TREE_PREFIX_TO_SUBCAT[seg.toLowerCase()] ?? "General";
 }
 
 const KEY_LABELS: Record<string, string> = {
@@ -467,6 +474,7 @@ interface SettingRowProps {
   setting: Setting;
   showPath: boolean;
   onSave: (p: string, t: string, v: string) => Promise<void>;
+  explicitSave?: boolean;
 }
 
 // FluidNC reports enum items as type B too, with one option per member, and
@@ -525,7 +533,7 @@ function saveErrorText(e: unknown): string {
   return formatUi(__uiText("components.SettingsPanel.numeric.save_details.1", "Save failed: {message}"), { message: e.message });
 }
 
-function SettingRow({ setting, showPath, onSave }: SettingRowProps) {
+function SettingRow({ setting, showPath, onSave, explicitSave = false }: SettingRowProps) {
   const [value, setValue] = useState(setting.V);
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [saveError, setSaveError] = useState("");
@@ -544,7 +552,7 @@ function SettingRow({ setting, showPath, onSave }: SettingRowProps) {
 
   const optVals = opts.map((o) => Object.values(o)[0]).sort((a, b) => a - b);
   const isToggle =
-    setting.T === "B" &&
+    !explicitSave && setting.T === "B" &&
     opts.length === 2 &&
     optVals[0] === 0 &&
     optVals[1] === 1;
@@ -652,8 +660,9 @@ function SettingRow({ setting, showPath, onSave }: SettingRowProps) {
   }
 
   if (setting.T === "B" && opts.length > 0) {
-    const selectValue = isBooleanTreeSetting(setting)
-      ? normalizeSettingValueForSave(setting, value)
+    const matchingOption = opts.find(option => Object.entries(option).some(([label, numeric]) => label.toLowerCase() === value.trim().toLowerCase() || String(numeric) === value));
+    const selectValue = matchingOption
+      ? normalizeSettingValueForSave(setting, String(Object.values(matchingOption)[0]))
       : value;
 
     return (
@@ -674,6 +683,7 @@ function SettingRow({ setting, showPath, onSave }: SettingRowProps) {
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <select
+            aria-label={label}
             value={selectValue}
             onChange={(e) => {
               setValue(e.target.value);
@@ -681,6 +691,7 @@ function SettingRow({ setting, showPath, onSave }: SettingRowProps) {
             }}
             className="input-field py-1 text-sm w-36"
           >
+            {!matchingOption && <option value={value}>{value}</option>}
             {opts.map((opt) => {
               const [optLabel, optVal] = Object.entries(opt)[0];
               const optionValue = normalizeSettingValueForSave(
@@ -720,6 +731,7 @@ function SettingRow({ setting, showPath, onSave }: SettingRowProps) {
       </div>
       <div className="flex items-center gap-2">
         <input
+          aria-label={label}
           type={isPassword ? "password" : "text"}
           // The iOS decimal keypad has no minus key.
           inputMode={isNumeric && Number(setting.M) >= 0 ? "decimal" : undefined}
@@ -1720,7 +1732,9 @@ export function SettingsPanel({
   onClose,
   onRequestCloseReady,
 }: SettingsPanelProps) {
-  const isMobile = useViewportMetrics().innerWidth < 768;
+  const viewport = useViewportMetrics();
+  const isMobile = viewport.innerWidth < 768;
+  const connected = useMachineStore((s) => s.connected);
   const espInfo = useMachineStore((s) => s.espInfo);
   const units = useMachineStore((s) => s.units);
   const setUnits = useMachineStore((s) => s.setUnits);
@@ -1764,6 +1778,8 @@ export function SettingsPanel({
     Record<string, PendingConfigChange>
   >({});
   const [savingConfigFile, setSavingConfigFile] = useState(false);
+  const [savingSetting, setSavingSetting] = useState(false);
+  const savingSettingRef = useRef(false);
 
   async function openConfigStudio() {
     if (window.innerWidth < 768) return;
@@ -1811,40 +1827,54 @@ export function SettingsPanel({
   useEffect(() => {
     if (category === "machine" || category === "config") {
       const keys = buildSubKeys(settings, category);
-      if (keys.length && !subKey) setSubKey(keys[0]);
+      if (keys.length && !keys.includes(subKey)) setSubKey(keys[0]);
     } else {
       setSubKey("");
     }
   }, [category, settings]);
 
   async function saveSetting(p: string, t: string, v: string) {
-    // Always update runtime configuration first
-    // FluidNC's V= parser stops at an unescaped space and treats backslash as an escape
-    const escaped = v.replace(/\\/g, "\\\\").replace(/ /g, "\\ ");
-    const reply = await sendCommand(`[ESP401]P=${p} T=${t} V=${escaped}`);
-    // FluidNC answers HTTP 200 and puts a refusal in the text ("error:N").
-    const rejected = reply.match(/^\s*error\s*:.*$/im);
-    if (rejected) throw new Error(formatUi(__uiText("components.SettingsPanel.template_coverage.6", "controller refused it ({v0})"), { v0: rejected[0].trim() }));
+    const current = useMachineStore.getState();
+    const phase = useGCodeSenderStore.getState().phase;
+    const tree = settings.find(s => s.P === p)?.F === "tree";
+    if (tree && (!current.connected || !["Idle", "Alarm"].includes(current.status.state) || ["streaming", "paused", "draining"].includes(phase))) {
+      throw new Error(__uiText("components.SettingsPanel.config_idle.1", "Machine configuration requires a connected controller that is not moving."));
+    }
+    if (savingSettingRef.current) throw new Error(__uiText("components.SettingsPanel.config_saving.1", "A setting is already being saved."));
+    savingSettingRef.current = true;
+    setSavingSetting(true);
+    try {
+      // Always update runtime configuration first
+      // FluidNC's V= parser stops at an unescaped space and treats backslash as an escape
+      const escaped = v.replace(/\\/g, "\\\\").replace(/ /g, "\\ ");
+      const reply = await sendCommand(`[ESP401]P=${p} T=${t} V=${escaped}`);
+      // FluidNC answers HTTP 200 and puts a refusal in the text ("error:N").
+      const rejected = reply.match(/^\s*error\s*:.*$/im);
+      if (rejected) throw new Error(formatUi(__uiText("components.SettingsPanel.template_coverage.6", "controller refused it ({v0})"), { v0: rejected[0].trim() }));
 
-    const setting = settings.find((s) => s.P === p);
-    const updatedSettings = updateControllerConfigSetting(
-      useMachineStore.getState().controllerConfigSettings ?? settings,
-      p,
-      v,
-    );
-    setSettings(updatedSettings);
-    useMachineStore.getState().setControllerConfigSettings(updatedSettings);
+      const setting = settings.find((s) => s.P === p);
+      const updatedSettings = updateControllerConfigSetting(
+        useMachineStore.getState().controllerConfigSettings ?? settings,
+        p,
+        v,
+      );
+      setSettings(updatedSettings);
+      useMachineStore.getState().setControllerConfigSettings(updatedSettings);
 
-    if (setting?.F === "tree") {
-      setPendingConfigChanges((current) => ({
-        ...current,
-        [p]: { value: v },
-      }));
+      if (setting?.F === "tree") {
+        setPendingConfigChanges((current) => ({
+          ...current,
+          [p]: { value: v },
+        }));
+      }
+    } finally {
+      savingSettingRef.current = false;
+      setSavingSetting(false);
     }
   }
 
   const requestClose = useCallback(async (): Promise<boolean> => {
-    if (savingConfigFile) return false;
+    if (savingConfigFile || savingSettingRef.current) return false;
 
     const pendingCount = Object.keys(pendingConfigChanges).length;
     if (pendingCount === 0) {
@@ -1983,22 +2013,8 @@ export function SettingsPanel({
   const isSearching = filter.trim().length > 0;
   const activeCat = CAT_DEFS[category];
 
-  // FIG-06: derive the graphical navigator only from reported tree settings.
-  const topology = useMemo(() => {
-    const tree = settings.filter(s => s.F === "tree");
-    const axes = [...new Set(tree.flatMap(s => {
-      const match = s.P.match(/^\/?axes\/([xyzabc])\//i);
-      return match ? [match[1].toLowerCase()] : [];
-    }))].sort();
-    const groups = new Map<string, Setting[]>();
-    for (const setting of tree) {
-      const key = treeSubcat(setting.P);
-      const list = groups.get(key) ?? [];
-      list.push(setting);
-      groups.set(key, list);
-    }
-    return { axes, groups, tree };
-  }, [settings]);
+  const graphicalConfig = layoutMode === "tabbed" && !isSearching && category === "config";
+  const configReadonly = !connected || !["Idle", "Alarm"].includes(machineState) || jobActive || loading || cachedSettingsLoading || !!error || savingSetting || savingConfigFile;
 
   function showConfigGroup(key: string) {
     setCategory("config");
@@ -2031,7 +2047,7 @@ export function SettingsPanel({
             className="p-1.5 rounded hover:bg-elevated text-text-muted hover:text-text-primary
                        transition-colors disabled:opacity-40"
             onClick={() => load(true)}
-            disabled={loading || cachedSettingsLoading || category === "limits"}
+            disabled={loading || cachedSettingsLoading || savingSetting || category === "limits"}
             title={
               category === "limits"
                 ? __uiText("components.SettingsPanel.unavailable_while_monitoring_limits.1", "Unavailable while monitoring limits")
@@ -2052,7 +2068,7 @@ export function SettingsPanel({
                            : "text-text-muted border-transparent"
                        }`}
             onClick={() => restartTap.tap(restart)}
-            disabled={restarting || machineMoving}
+            disabled={restarting || machineMoving || savingSetting}
             title={
               machineMoving
                 ? __uiText("components.SettingsPanel.unavailable_while_the_machine_is_mo.1", "Unavailable while the machine is moving")
@@ -2073,7 +2089,7 @@ export function SettingsPanel({
               className="p-1.5 rounded-md text-text-muted hover:text-text-primary
                          hover:bg-elevated transition-colors ml-1"
               onClick={() => requestClose()}
-              disabled={savingConfigFile}
+              disabled={savingConfigFile || savingSetting}
               title={__uiText("components.SettingsPanel.close_esc.1", "Close (Esc)")}
             >
               <X size={18} />
@@ -2155,6 +2171,7 @@ export function SettingsPanel({
               const active = !isSearching && category === cat.id;
               const showConfigSublist =
                 cat.id === "config" &&
+                !graphicalConfig &&
                 active &&
                 configSublistExpanded &&
                 subKeys.length > 1;
@@ -2222,7 +2239,7 @@ export function SettingsPanel({
                   <button
                     className="btn btn-primary shrink-0 px-3 py-1.5 text-sm"
                     onClick={openConfigStudio}
-                    disabled={isMobile}
+                    disabled={isMobile || savingSetting}
                     title={isMobile ? __uiText("components.SettingsPanel.config_studio_is_available_on_table.1", "Config Studio is available on tablets and desktops") : undefined}
                   >
                     <FileCode2 size={14} />
@@ -2232,7 +2249,7 @@ export function SettingsPanel({
                 )}
               </div>
 
-              {category === "config" && subKeys.length > 1 && (
+              {category === "config" && !graphicalConfig && subKeys.length > 1 && (
                 <div className="sm:hidden flex items-center gap-3 px-4 py-2 border-b border-border">
                   <label
                     htmlFor="machine-config-section"
@@ -2277,7 +2294,7 @@ export function SettingsPanel({
                   </div>
                 )}
 
-              {category === "config" && (
+              {category === "config" && !graphicalConfig && (
                 <div
                   className="px-4 py-2 border-b border-border"
                 >
@@ -2306,31 +2323,18 @@ export function SettingsPanel({
           )}
 
           <div className="flex-1 overflow-y-auto min-h-0">
-            {layoutMode === "tabbed" && !isSearching && category === "config" && topology.tree.length > 0 && (
-              <section className="ds-config-map">
-                <div className="ds-config-axis">
-                  <svg viewBox="0 0 240 150" role="img" aria-label={settingSectionName("Axes")}>
-                    <path d="M35 110 L150 110 L205 75 L90 75 Z" fill="var(--elevated)" stroke="var(--border)" />
-                    <path d="M35 110 L35 125 L150 125 L205 90 L205 75 M150 110 V125" fill="none" stroke="var(--border)" />
-                    {topology.axes.includes("x") && <g stroke="var(--accent)" fill="var(--accent)"><path d="M85 90 H185 M185 90 l-9 -5 M185 90 l-9 5" fill="none" strokeWidth="2"/><text x="192" y="94" stroke="none">X</text></g>}
-                    {topology.axes.includes("y") && <g stroke="var(--accent)" fill="var(--accent)"><path d="M85 90 L145 50 M145 50 l-10 2 M145 50 l-3 10" fill="none" strokeWidth="2"/><text x="151" y="48" stroke="none">Y</text></g>}
-                    {topology.axes.includes("z") && <g stroke="var(--accent)" fill="var(--accent)"><path d="M85 90 V20 M85 20 l-5 9 M85 20 l5 9" fill="none" strokeWidth="2"/><text x="96" y="24" stroke="none">Z</text></g>}
-                  </svg>
-                  <div className="ds-config-axis-list">
-                    {topology.axes.map(axis => <button key={axis} className="btn btn-ghost" onClick={() => { showConfigGroup("Axes"); setFilter(`axes ${axis}`); }}>{axis.toUpperCase()}</button>)}
-                  </div>
-                </div>
-                <div className="ds-config-groups">
-                  {buildSubKeys(settings, "config").map(key => {
-                    const count = topology.groups.get(key)?.length ?? 0;
-                    return <button key={key} className="ds-config-node" aria-pressed={subKey === key} onClick={() => showConfigGroup(key)}>
-                      <Cpu size={18} />
-                      <span>{settingSectionName(key)}</span>
-                      <span className="font-mono text-text-muted">{count}</span>
-                    </button>;
-                  })}
-                </div>
-              </section>
+            {graphicalConfig && !loading && !error && subKeys.length > 0 && (
+              <MachineConfigView
+                settings={settings}
+                groupSettings={visibleSettings}
+                groups={subKeys}
+                group={subKey}
+                groupLabel={settingSectionName}
+                onGroup={showConfigGroup}
+                disabled={configReadonly}
+                pageSize={(viewport.visualViewportHeight ?? viewport.innerHeight) < 720 ? 2 : 3}
+                renderRow={setting => <SettingRow key={setting.P} setting={setting} showPath={false} onSave={saveSetting} explicitSave />}
+              />
             )}
             {!isSearching && category === "firmware" && <FirmwareTab />}
             {!isSearching && category === "espnow" && <ESPNowPendantsTab />}
@@ -2455,7 +2459,7 @@ export function SettingsPanel({
                 </div>
               )}
 
-            {(isSearching ||
+            {!graphicalConfig && (isSearching ||
               (category !== "workspace" &&
                 category !== "firmware" &&
                 category !== "espnow" &&
@@ -2536,3 +2540,4 @@ function buildSubKeys(settings: Setting[], category: string): string[] {
 
   return [];
 }
+
