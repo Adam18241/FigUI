@@ -372,6 +372,7 @@
   "components.SettingsPanel.light.1": "Светлая",
   "components.SettingsPanel.dark.1": "Темный",
   "components.SettingsPanel.midnight.1": "Полночь",
+  "components.SettingsPanel.darkscreen.1": "DarkScreen",
   "components.SettingsPanel.loading_settings.1": "Загрузка настроек…",
   "components.SettingsPanel.no_settings_match.1": "Никакие настройки не совпадают.",
   "components.SingleBlockControl.single_block.1": "Одиночный блок",
