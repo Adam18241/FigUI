@@ -34,6 +34,7 @@ import { PluginFrame } from './components/PluginFrame'
 import { DesktopLayout } from './components/DesktopLayout'
 import { ManualATCPrompt } from './components/ManualATCPrompt'
 import { HoldPrompt } from './components/HoldPrompt'
+import { DarkScreenWorkspace } from './components/DarkScreenWorkspace'
 import { TabletMainShell } from './components/TabletMainShell'
 import { ViewportProvider, useViewportMetrics } from './lib/viewport'
 import type { TabletTabId } from './lib/tabletTabs'
@@ -52,7 +53,7 @@ function isZeroPosition(p: Position): boolean {
   return p.x === 0 && p.y === 0 && p.z === 0 && !p.a && !p.b && !p.c
 }
 
-function useActiveLayout(layoutMode: 'auto' | 'tablet' | 'desktop'): ActiveLayout {
+function useActiveLayout(layoutMode: 'auto' | 'tablet' | 'desktop' | 'tabbed'): ActiveLayout {
   const { innerWidth: width } = useViewportMetrics()
   const [isCoarsePointer, setIsCoarsePointer] = useState(() =>
     typeof window === 'undefined' ? false : window.matchMedia('(pointer: coarse)').matches,
@@ -65,7 +66,7 @@ function useActiveLayout(layoutMode: 'auto' | 'tablet' | 'desktop'): ActiveLayou
   }, [])
 
   if (width < 768) return 'mobile'
-  if (layoutMode === 'tablet') return 'tablet'
+  if (layoutMode === 'tablet' || layoutMode === 'tabbed') return 'tablet'
   if (layoutMode === 'desktop') return 'desktop'
   // Large tablets (iPad Pro, Surface Pro) exceed 1270px in landscape but use touch as primary input
   if (isCoarsePointer) return 'tablet'
@@ -930,7 +931,9 @@ function AppContent() {
 
 
       {!fullPlugin && activeLayout === 'tablet' && (
-        <TabletMainShell
+        layoutMode === 'tabbed' && !isCompactLandscape && !jogPlugin && !workspacePlugin && !controlsPlugin ? (
+          <DarkScreenWorkspace tab={tabletTab} setTab={setTabletTab} onSetup={() => setSettingsOpen(true)} onLaunchPanel={handleLaunchPanel} />
+        ) : <TabletMainShell
           tabletTab={tabletTab}
           setTabletTab={setTabletTab}
           onLaunchPanel={handleLaunchPanel}
