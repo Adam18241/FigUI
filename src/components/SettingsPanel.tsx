@@ -2309,7 +2309,7 @@ export function SettingsPanel({
                   },
                   {
                     label: __uiText("components.SettingsPanel.layout.1", "Layout"),
-                    control: (["auto", "tablet", "desktop"] as const).map(
+                    control: (["auto", "tablet", "desktop", "tabbed"] as const).map(
                       (mode) => (
                         <button
                           key={mode}
