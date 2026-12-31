@@ -5,13 +5,13 @@ These instructions apply to the whole repository. Follow more specific directory
 ## Mission and scope
 
 - Preserve a dependable, professional, tablet-first milling HMI that runs directly on FluidNC's ESP32. An operator should not need to zoom, scroll around the normal landscape workspace, or navigate a desktop application's dense controls.
-- FIG-09A is the tested deployment and functional baseline. FIG-10P records the operator-approved CNC/UI-inspired design direction from their own earlier project. Follow the [roadmap](docs/ROADMAP.md) and [combined FIG-11–13 plan](docs/UI-REDESIGN-PLAN.md); this is an approved structural redesign, not another theme or an unrelated HMI copy. Keep current/target distinctions honest until verified. Do not redesign outside the agreed scope.
+- FIG-09A is the previously tested deployment and exact rollback. FIG-10P records the operator-approved CNC/UI-inspired design; the FIG-13 development candidate implements the combined FIG-11–13 structural redesign. Read the [roadmap](docs/ROADMAP.md), [implementation plan](docs/UI-REDESIGN-PLAN.md) and [candidate report](docs/FORK-PASS-FIG-13.md). Do not describe desktop fixture results as real controller/iPad acceptance or redesign outside the agreed scope.
 - Keep upstream controller functionality, original adaptive layouts, localization, plugins, and configuration editor compatibility unless an explicitly scoped change requires otherwise.
 - A pass must provide a small, understandable, testable improvement. Do not add dependencies, settings, tabs, generated assets, or decorative UI without a clear operator/developer need.
 
 ## Before editing
 
-1. Read [docs/README.md](docs/README.md), [roadmap](docs/ROADMAP.md), [UI redesign plan](docs/UI-REDESIGN-PLAN.md), [CHANGELOG.md](CHANGELOG.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and the relevant pass report. For any visible change, read [docs/UI-STYLE-GUIDE.md](docs/UI-STYLE-GUIDE.md) (Revision 3 target).
+1. Read [docs/README.md](docs/README.md), [roadmap](docs/ROADMAP.md), [UI redesign plan](docs/UI-REDESIGN-PLAN.md), [CHANGELOG.md](CHANGELOG.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and the relevant pass report. For any visible change, read [docs/UI-STYLE-GUIDE.md](docs/UI-STYLE-GUIDE.md) (Revision 3 house standard).
 2. Inspect Git status, current branch, head SHA and remote head. Use `develop` as the integration branch. Preserve user changes and work in an isolated branch/worktree when needed. If using a file connector rather than a checkout, obtain the exact base tree, preserve unchanged blobs and verify the resulting diff. Never overwrite unrelated work or force-push.
 3. Reproduce the problem against the current code. Establish what is confirmed, inferred, and still hardware-dependent. Identify affected stores, state gates, firmware commands, translations, other layouts and ESP32 output.
 4. Keep scope explicit: plan the smallest complete solution, include regressions and evidence, and escalate uncertain behavior or conflicting requirements rather than guessing.
@@ -48,7 +48,7 @@ Use Node 24 and the lockfile from the current checkout; run `npm ci` in a fresh 
 | Embedded delivery | Gzip integrity, size, SHA-256 and packed startup; review growth >3 KiB or total >178 KiB. Verify version and provenance. |
 | Machine acceptance | Record what only an operator can verify on actual FluidNC and iPad Safari; never substitute simulated checks for it. |
 
-FIG-11, FIG-12 and FIG-13 are one combined delivery in dependency order; track each stage separately, review feature parity, and do not silently drop capabilities or skip release gates because FIG-14 will perform deeper acceptance. Do not publish a new binary on a docs-only pass. For a runtime release, manually package the current verified gzip and exact previous known-good gzip, with pass number, commit, size and SHA-256; preserve the rollback. Build outputs are ignored. Never silently trigger upstream release/update flows or GitHub Actions; use local validation first. See [deployment](docs/DEPLOYMENT.md).
+FIG-11, FIG-12 and FIG-13 were combined into the FIG-13 candidate. FIG-14 extends acceptance and hardening; close the recorded test gaps, review feature parity, and do not silently drop capabilities or skip release gates. Do not publish a new binary on a docs-only pass. For a runtime release, manually package the current verified gzip and exact previous known-good gzip, with pass number, commit, size and SHA-256; preserve the rollback. Build outputs are ignored. Never silently trigger upstream release/update flows or GitHub Actions; use local validation first. See [deployment](docs/DEPLOYMENT.md).
 
 ## Finish a pass
 

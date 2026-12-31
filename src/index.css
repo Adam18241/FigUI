@@ -1290,46 +1290,46 @@ textarea {
 /* FIG-02B: optional industrial DarkScreen palette. */
 .darkscreen-dark {
   color-scheme: dark;
-  --bg: #111519;
-  --surface: #1b2127;
-  --elevated: #252c33;
-  --border: #414b55;
-  --border-strong: #697782;
-  --accent: #75b8d9;
-  --accent-hover: #96cce6;
-  --text-primary: #e6ebef;
-  --text-muted: #a8b5bf;
-  --text-dim: #8998a4;
+  --bg: #19222c;
+  --surface: #1e2a36;
+  --elevated: #293844;
+  --border: #414e5b;
+  --border-strong: #627584;
+  --accent: #e9ae68;
+  --accent-hover: #f3c48d;
+  --text-primary: #ecf2f6;
+  --text-muted: #aab9c5;
+  --text-dim: #8d9eac;
   --jog-step-label: #e6ebef;
-  --ok: #50d890;
+  --ok: #7acba3;
   --ok-solid-text: #071c16;
   --danger: #ff8585;
   --warn: #f4c46a;
   --warn-solid-text: #111519;
   --info: #75b8d9;
-  --ok-rgb: 80 216 144;
+  --ok-rgb: 122 203 163;
   --danger-rgb: 255 133 133;
   --warn-rgb: 244 196 106;
   --info-rgb: 117 184 217;
-  --accent-rgb: 117 184 217;
+  --accent-rgb: 233 174 104;
   --purple-rgb: 190 160 245;
   --teal-rgb: 123 228 196;
   --purple: #bea0f5;
   --teal: #7be4c4;
-  --jog-r0: #252c33;
-  --jog-r1: #303a43;
-  --jog-r2: #394650;
-  --jog-r3: #46545f;
+  --jog-r0: #293844;
+  --jog-r1: #303f4d;
+  --jog-r2: #394a58;
+  --jog-r3: #465867;
   --jog-label: #a8b5bf;
-  --workspace-surface: #0d1216;
-  --selected-bg: #294b60;
-  --selected-text: #e6ebef;
-  --dro-color: #7be4c4;
+  --workspace-surface: #111c25;
+  --selected-bg: #443428;
+  --selected-text: #e9ae68;
+  --dro-color: #ecf2f6;
 }
 .darkscreen-dark .panel { border-radius: 5px; }
 .darkscreen-dark .btn { border-radius: 4px; }
 .darkscreen-dark .btn-primary { color: #111519; }
-.darkscreen-dark .btn-ok-solid { background: #235b42; color: #e6ebef; }
+.darkscreen-dark .btn-ok-solid { background: #23513e; color: #e6ebef; }
 .darkscreen-dark .btn-danger-solid { background: #7e3535; color: #e6ebef; }
 .darkscreen-dark .btn-warn-solid { background: #66502a; color: #e6ebef; }
 .darkscreen-dark .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -1470,7 +1470,7 @@ textarea {
 .ds-cam-legend { display:flex; justify-content:center; flex-wrap:wrap; gap:5px 9px; font-size:11px; color:var(--text-muted); }
 .ds-cam-legend span { display:flex; align-items:center; gap:4px; }
 .ds-cam-legend i { width:15px; height:0; border-top:2px solid var(--text-muted); }
-.ds-cam-legend .ds-cam-legend-cut { border-color:var(--accent); }
+.ds-cam-legend .ds-cam-legend-cut { border-color:var(--info); }
 .ds-cam-legend .ds-cam-legend-rapid { border-color:var(--warn); border-top-style:dashed; }
 .ds-cam-legend .ds-cam-legend-plunge { border-color:var(--ok); }
 .ds-cam-depth { display:grid; grid-template-columns:minmax(75px,40%) minmax(0,1fr); gap:5px; align-items:center; border-top:1px solid var(--border); padding-top:5px; flex:none; }
@@ -1766,4 +1766,186 @@ button.ds-dro-value:disabled { opacity:1; }
   .ds-config-axis svg { max-height:96px; }
   .ds-config-axis-summary { font-size:12px; }
   .ds-fine-toggle { padding:2px 8px; }
+}
+
+/* FIG-11–13: integrated CNC/UI-inspired tablet workflow. Layout is
+   independent of theme; semantic tokens apply across original themes. */
+.ds-header {height:60px;padding:4px 10px;gap:7px;flex-wrap:nowrap;}
+.ds-header > div:first-child img {height:27px;max-width:76px;}
+.ds-header .ds-primary {flex:1;min-width:0;padding:0;border:0;background:transparent;gap:3px;}
+.ds-header .ds-primary button {flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:5px;min-height:46px;padding:5px 3px;font-size:12px;line-height:1.12;letter-spacing:0;text-transform:none;background:transparent;border-color:transparent;border-radius:5px;}
+.ds-header .ds-primary button span {min-width:0;overflow-wrap:normal;hyphens:auto;}
+.ds-header .ds-primary button svg {flex:none;}
+.ds-header .ds-primary button[aria-pressed=true] {background:var(--selected-bg);border-color:var(--accent);color:var(--selected-text,var(--text-primary));box-shadow:inset 0 -3px var(--accent);}
+.ds-header .tag {font-size:12px;white-space:nowrap;padding:4px 6px;}
+.ds-header .ds-header-utilities {margin-left:0;gap:1px;flex:none;}
+.ds-header .ds-header-utilities > div {margin-right:0;}
+.ds-header .ds-header-utilities [role=img] span {display:none;}
+.ds-header .ds-header-utilities .btn-ghost {min-width:37px;min-height:44px;padding:4px 7px;}
+.ds-header .ds-header-macros {font-size:11px;}
+.ds-header .ds-demo-label {font-size:11px;white-space:nowrap;}
+.ds-header-state {font-size:12px;max-width:90px;white-space:normal;}
+.ds-workspace,.ds-setup-shell {--ds-radius:5px;}
+.ds-workspace {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto auto;grid-template-areas:"position position" "body body" "pending pending" "job job" "status status";gap:var(--ds-gap);padding:var(--ds-gap);}
+.ds-workspace--jog {grid-template-areas:"position position" "body setup" "pending pending" "job job" "status status";}
+.ds-workspace > .ds-content {display:flex;grid-area:body;min-height:0;min-width:0;}
+.ds-workspace > .ds-content--viewer {display:grid;grid-template-columns:minmax(0,60%) minmax(0,1fr);}
+.ds-main {flex:1;min-width:0;min-height:0;}
+.ds-workspace > .ds-job-control {grid-area:job;}
+.ds-workspace > .ds-status-strip {grid-area:status;}
+.ds-workspace > .ds-dro-pending {grid-area:pending;}
+.ds-workspace .panel-header,.ds-setup-shell .panel-header {background:var(--elevated);color:var(--text-primary);text-transform:none;letter-spacing:0;font-size:var(--ds-title);min-height:34px;padding:6px 10px;font-weight:700;}
+.ds-position-band {grid-area:position;display:flex;align-items:stretch;gap:7px;min-width:0;padding:3px 0 5px;border-bottom:1px solid var(--border);}
+.ds-position-mode {display:flex;flex-direction:column;min-width:0;gap:3px;width:185px;flex:none;}
+.ds-position-mode > strong,.ds-band-wcs span {font-size:11px;letter-spacing:.025em;text-transform:uppercase;color:var(--text-muted);}
+.ds-position-band .ds-dro-modes {flex:1;}
+.ds-position-band .ds-dro-modes button {min-height:44px;font-size:12px;}
+.ds-position-band .ds-dro-modes button[aria-pressed=true] {color:var(--selected-text,var(--text-primary));}
+.ds-band-axes {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;align-items:stretch;min-width:0;flex:1;}
+.ds-band-axis {display:flex;align-items:center;gap:6px;background:var(--workspace-surface,var(--bg));border:1px solid var(--border);border-radius:5px;padding:5px 9px;min-width:0;}
+.ds-band-axis .ds-dro-axis {font-size:20px;font-weight:800;flex:none;}
+.darkscreen-dark .ds-band-axis[data-axis=X] .ds-dro-axis {color:#e99a9a!important;}
+.darkscreen-dark .ds-band-axis[data-axis=Y] .ds-dro-axis {color:#98c9ac!important;}
+.darkscreen-dark .ds-band-axis[data-axis=Z] .ds-dro-axis {color:#99bce7!important;}
+.ds-band-values {flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;}
+.ds-band-values .ds-dro-value {font-size:clamp(20px,2.6vw,32px);font-weight:700;letter-spacing:-.045em;}
+.ds-band-both .ds-band-values > div {display:flex;align-items:center;justify-content:space-between;gap:4px;}
+.ds-band-both .ds-band-values .ds-dro-value {font-size:clamp(15px,1.65vw,22px);}
+.ds-band-both .ds-band-values small {color:var(--text-muted);font-size:10px;}
+.ds-many-axes {grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;}
+.ds-many-axes .ds-band-axis {padding:3px 7px;min-height:30px;}
+.ds-many-axes .ds-band-values .ds-dro-value {font-size:clamp(17px,2vw,25px);}
+.ds-many-axes.ds-band-both .ds-band-values .ds-dro-value {font-size:clamp(12px,1.3vw,18px);}
+.ds-band-wcs {display:flex;flex-direction:column;justify-content:center;gap:4px;flex:none;min-width:75px;padding:0 4px;}
+.ds-band-wcs b {font:700 19px ui-monospace,monospace;color:var(--text-primary);}
+.ds-workspace--jog .ds-panel--jog {display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:5px;}
+.ds-workspace--jog .ds-panel--jog .tablet-jog-pad {flex:1;min-height:0;}
+.ds-part-setup {grid-area:setup;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;}
+.ds-setup-wcs {margin-left:auto;color:var(--text-muted);font:600 13px monospace;}
+.ds-setup-tabs {padding:8px 8px 3px;gap:4px;}
+.ds-setup-tabs button {font-size:12px!important;padding:4px;white-space:normal;}
+.ds-setup-task {padding:8px;min-height:0;min-width:0;flex:1;overflow:hidden;display:flex;flex-direction:column;gap:8px;}
+.ds-reference-matrix {display:grid;grid-template-columns:26px minmax(0,1fr) minmax(0,1fr);gap:5px;align-items:center;}
+.ds-reference-row {display:contents;}
+.ds-reference-row strong {font:700 19px monospace;}
+.ds-reference-matrix button,.ds-position-actions button {min-height:44px;justify-content:center;font-size:13px!important;padding:5px;}
+.ds-matrix-label {text-align:center;text-transform:uppercase;font-size:11px;color:var(--text-muted);}
+.ds-position-tools {display:flex;flex-direction:column;gap:8px;}
+.ds-position-tools > span {color:var(--text-muted);font-size:13px;}
+.ds-axis-choices button {min-width:44px;}
+.ds-position-pair,.ds-position-actions {display:flex;gap:8px;}
+.ds-position-pair > div {flex:1;min-width:0;border:1px solid var(--border);border-radius:5px;padding:8px;background:var(--workspace-surface);}
+.ds-position-pair > div > span {font-size:13px;color:var(--text-muted);}
+.ds-position-pair .ds-dro-value {font-size:27px;}
+.ds-position-actions button {flex:1;}
+.ds-wcs-cards {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+.ds-wcs-cards button {min-height:68px;font:700 20px monospace;}
+.ds-setup-terminal {flex:1;min-height:0;min-width:0;border:1px solid var(--border);border-radius:4px;overflow:hidden;}
+.ds-setup-terminal input {min-height:44px;font-size:16px;}
+.ds-setup-terminal .ds-terminal-pager button {min-height:44px;}
+.ds-run-side {display:flex;flex-direction:column;gap:var(--ds-gap);min-width:0;min-height:0;}
+.ds-run-side .ds-program-context {flex:none;margin:0;}
+.ds-machining {display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;}
+.ds-machining-values {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:8px;}
+.ds-machining-values > div {display:flex;flex-direction:column;gap:5px;padding:8px;border:1px solid var(--border);border-radius:5px;background:var(--workspace-surface);}
+.ds-machining-values span {font-size:12px;color:var(--text-muted);}
+.ds-machining-values b {font:700 20px monospace;color:var(--text-primary);}
+.ds-machining .ds-overrides {border:0;border-radius:0;}
+.ds-machining .ds-overrides .panel-header {display:none;}
+.ds-machining .ds-overrides > div:last-child {padding:8px;}
+.ds-diagnostics {display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr);gap:var(--ds-gap);height:100%;min-height:0;}
+.ds-diagnostic-summary dl {margin:8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:8px;border:1px solid var(--border);border-radius:5px;background:var(--workspace-surface);}
+.ds-diagnostic-summary dt {font-size:13px;color:var(--text-muted);}
+.ds-diagnostic-summary dd {margin:0;text-align:right;font:600 13px monospace;}
+.ds-diagnostic-terminal {min-height:0;overflow:hidden;display:flex;flex-direction:column;}
+.ds-feature-card {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:66px;padding:4px 3px;border:1px solid var(--border);border-radius:5px;background:var(--elevated);color:var(--text-primary);line-height:1.15;font-size:12px;font-weight:600;text-align:center;}
+.ds-feature-card[aria-pressed=true] {background:var(--selected-bg);border-color:var(--accent);color:var(--selected-text,var(--accent));}
+.ds-feature-card svg {display:block;min-height:0;width:100%;max-width:78px;height:36px;flex:none;}
+.ds-feature-card:disabled {opacity:.5;}
+.ds-feature-card span {overflow-wrap:anywhere;}
+.ds-probe.panel {background:transparent;border:0;gap:var(--ds-gap);}
+.ds-probe-body {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;gap:var(--ds-gap);padding:0;}
+.ds-probe-choice-panel,.ds-probe-setup-panel {min-height:0;min-width:0;display:flex;flex-direction:column;gap:7px;padding:0 8px 8px;background:var(--surface);border:1px solid var(--border);border-radius:5px;overflow:hidden;}
+.ds-probe-choice-panel > .panel-header,.ds-probe-setup-panel > .panel-header {margin:0 -8px;flex:none;}
+.ds-probe-cards {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex:none;}
+.ds-probe-cards .ds-feature-card {min-height:83px;}
+.ds-probe-directions {flex:none;}
+.ds-probe-directions button {font-size:14px!important;}
+.ds-probe-choice-panel .ds-probe-graphic {flex:1;min-height:0;}
+.ds-probe-choice-panel .ds-probe-caption {color:var(--text-muted);font-size:12px;line-height:1.15;flex:none;margin-top:auto;}
+.ds-probe-setup-panel .ds-probe-signal {flex:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,45%);align-items:center;gap:5px;}
+.ds-probe-setup-panel .ds-probe-fields {grid-template-columns:repeat(3,minmax(0,1fr));padding:5px!important;flex:none;gap:6px;border:0;}
+.ds-probe-setup-panel .ds-probe-fields input {height:44px;}
+.ds-probe-setup-panel > div:nth-last-child(2) {margin-top:auto;min-height:40px;flex:none;padding:6px;}
+.ds-probe-setup-panel > div:nth-last-child(2) > span {font-size:13px;line-height:1.28;}
+.ds-probe-setup-panel > div:last-child {flex:none;}
+.ds-probe-setup-panel > div:last-child button {min-height:48px;height:auto;font-size:14px;padding:5px;}
+.ds-cam-kinds {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;flex:none;}
+.ds-cam-kinds .ds-feature-card {min-height:68px;}
+.ds-cam-tabs {flex:none;}
+.ds-cam-wcs,.ds-cam-side {grid-column:1/-1;}
+.ds-cam-wcs .ds-tabs button,.ds-cam-side .ds-tabs button {font:600 13px monospace;}
+.ds-cam-wcs .ds-tabs button {min-width:0;}
+.ds-workspace .ds-tabs button[aria-pressed=true],.ds-workspace .ds-dro-modes button[aria-pressed=true],.ds-workspace .ds-cam-tabs button[aria-pressed=true] {color:var(--selected-text,var(--text-primary));}
+@media (max-width:1150px) {
+  .ds-header {gap:3px;padding:4px 6px;}
+  .ds-header .ds-primary button {font-size:11px;gap:3px;}
+  .ds-header .ds-primary button svg {width:14px;height:14px;}
+  .ds-header .ds-header-utilities .btn-ghost {padding:3px 5px;min-width:31px;}
+  .ds-header .ds-header-utilities > div[role=img] {display:none;}
+  .ds-header .ds-header-macros summary {font-size:10px;max-width:45px;white-space:normal;}
+  .ds-header > div:first-child img {max-width:65px;}
+}
+@media (max-height:720px) {
+  .ds-header {height:53px;}
+  .ds-header .ds-primary button {min-height:44px;}
+  .ds-position-band {gap:5px;padding:1px 0 3px;}
+  .ds-position-mode {width:166px;}
+  .ds-probe-cards .ds-feature-card {min-height:66px;font-size:11px;}
+  .ds-probe-cards .ds-feature-card svg {height:30px;}
+  .ds-probe-choice-panel,.ds-probe-setup-panel {gap:5px;padding:0 6px 6px;}
+  .ds-probe-choice-panel > .panel-header,.ds-probe-setup-panel > .panel-header {margin:0 -6px;}
+  .ds-probe-setup-panel .ds-probe-fields {gap:4px;padding:2px!important;}
+  .ds-probe-setup-panel .ds-probe-fields > label > span {font-size:12px;}
+  .ds-probe-setup-panel > div:nth-last-child(2) > span {font-size:12px;}
+  .ds-cam-kinds .ds-feature-card {min-height:60px;font-size:11px;}
+  .ds-cam-kinds svg {height:28px;}
+  .ds-cam-tabs button {min-height:44px;}
+  .ds-reference-matrix {gap:3px;}
+  .ds-setup-task {padding:5px;}
+  .ds-setup-tabs {padding:5px;}
+}
+@media (max-width:850px) {
+  .ds-header .ds-primary button {flex-direction:column;gap:2px;font-size:10px;}
+  .ds-header .ds-primary button svg {width:13px;height:13px;}
+}
+.ds-cycle {flex:none;min-height:0;min-width:0;}
+.ds-cycle-host {min-width:0;min-height:0;}
+.ds-cycle-host .ds-run-controls {border-top:0;padding:7px!important;gap:5px;}
+.ds-cycle-host .ds-run-controls > div:last-of-type {flex-wrap:wrap;}
+.ds-cycle-host .ds-run-controls .job-action {font-size:13px;min-height:44px;padding:5px;white-space:normal;}
+.ds-cycle-host .ds-run-controls .job-action.btn-ok-solid {min-height:48px;}
+.ds-cycle-host .ds-run-controls .job-action svg {width:16px;height:16px;}
+.ds-cycle-host .ds-run-controls > div.flex.flex-col {flex-direction:column!important;align-items:stretch;}
+.ds-cycle-host .ds-run-controls > div.flex.flex-col > div {margin-left:0;flex:1;justify-content:space-between;}
+.ds-machining .ds-override-row {gap:3px;}
+.ds-machining .ds-overrides > div:last-child {padding:5px 8px;gap:5px;}
+.ds-live-dot,.ds-stale-dot {width:7px;height:7px;flex:none;border-radius:50%;background:var(--ok);}
+.ds-stale-dot {background:var(--warn);}
+.ds-status-strip .ds-connection {align-items:center;}
+.ds-status-strip .ds-connection strong {font-family:inherit;font-size:12px;color:var(--text-muted);}
+.ds-header .ds-header-utilities .btn-ghost {min-width:44px;min-height:44px;}
+
+/* Dense operation stages must not clip actions on shorter tablet screens. */
+.ds-cam-editor[data-stage=cutting] .ds-cam-fields {grid-template-columns:repeat(3,minmax(0,1fr));}
+@media (max-height:820px) {
+  .ds-cam-editor[data-stage=cutting] .ds-cam-fields {grid-template-columns:repeat(4,minmax(0,1fr));}
+  .ds-cam-editor[data-stage=geometry] .ds-cam-fields {grid-template-columns:repeat(3,minmax(0,1fr));}
+  .ds-cam-editor[data-kind=contour] .ds-cam-wcs {grid-column:span 2;}
+  .ds-cam-editor[data-kind=contour] .ds-cam-side {grid-column:span 1;}
+  .ds-cam-editor[data-kind=contour] .ds-cam-side .ds-tabs button {font-size:12px;}
+  .ds-cam-editor[data-stage=cutting] .ds-cam-field > span {font-size:12px;flex-wrap:wrap;gap:2px;}
+}
+@media (max-height:820px) {
+  .ds-cam-editor[data-stage=cutting] .ds-cam-field {justify-content:flex-end;}
 }

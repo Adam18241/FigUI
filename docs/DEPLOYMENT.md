@@ -2,7 +2,7 @@
 
 ## Current verified deployment
 
-FIG-10 and FIG-10P are documentation/maintenance and redesign-planning passes. They intentionally do **not** replace the existing FIG-09A runtime package. The [approved redesign](UI-REDESIGN-PLAN.md) will deliver one combined FIG-11–13 candidate only after the required gates; the previously approved FIG-09A gzip must remain the exact rollback.
+FIG-13 is the combined FIG-11–13 development candidate for supervised operator acceptance. Read the [stage report](FORK-PASS-FIG-13.md) for build/verification evidence and limitations. The previously accepted FIG-09A package remains the exact rollback; nothing is automatically installed or published.
 
 | Identity | Value |
 | --- | --- |
@@ -15,6 +15,10 @@ FIG-10 and FIG-10P are documentation/maintenance and redesign-planning passes. T
 | Rollback SHA-256 | `79f1bf5ec5c2973041252cef05dd6709e4b30c50a24c57fac23610afe4729cb3` |
 
 Source provenance and previous pack/test details: [FIG-09A report](FORK-PASS-FIG-09A.md). This is the package previously delivered to the operator; not a newly published GitHub release. Do not infer the deployed file from the upstream About version or npm version. Compare its artifact identity/features and source commit. Different build inputs, exact file bytes, catalog/build ID and toolchain may change an otherwise functionally equivalent gzip.
+
+## FIG-13 development candidate
+
+The [FIG-13 report](FORK-PASS-FIG-13.md) records the combined FIG-11–13 design, tests and outstanding acceptance. The packed candidate is 175,239 bytes (171.1 KiB), SHA-256 `0afb1aa76190f5c2196d54e719089c3f535cc694e5229f190349b970dae5830b`. Keep the exact FIG-09A rollback above. The operator must explicitly accept the candidate after actual controller and iPad testing.
 
 ## Windows one-click build
 

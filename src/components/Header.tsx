@@ -9,7 +9,7 @@ import { useControllerJobStarting } from '../lib/jobState'
 import { sendRealtime } from '../lib/ws'
 import { alarmClearActionTitle, clearMachineAlarm } from '../lib/alarm'
 import { runMacro, MACRO_BTN_CLASS } from '../lib/macros'
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, type ReactNode } from 'react'
 
 const HEADER_ICON_MAP: Record<string, LucideIcon> = {
   play: Play, stop: Square, restart: RotateCcw, zap: Zap, power: Power,
@@ -24,9 +24,10 @@ interface Props {
   sticky?: boolean
   workspace?: boolean
   probeActive?: boolean
+  workspaceNavigation?: ReactNode
 }
 
-export function Header({ onSettingsClick, onAboutClick, isTablet, sticky, workspace = false, probeActive = false }: Props) {
+export function Header({ onSettingsClick, onAboutClick, isTablet, sticky, workspace = false, probeActive = false, workspaceNavigation }: Props) {
   const connected = useMachineStore(s => s.connected)
   const statusReceived = useMachineStore(s => s.statusReceived)
   const status = useMachineStore(s => s.status)
@@ -74,9 +75,9 @@ export function Header({ onSettingsClick, onAboutClick, isTablet, sticky, worksp
         <img src={fluidncLogo} alt="FluidNC" className="h-8 w-auto shrink-0" style={theme !== 'light' ? { filter: 'invert(1) hue-rotate(180deg)' } : undefined} />
       </div>
 
-      <div className="h-5 w-px bg-border" />
+      {workspaceNavigation || <div className="h-5 w-px bg-border" />}
 
-      {workspace && (!connected || !statusReceived) ? <span className="ds-header-state">{connected ? __uiText('components.Header.workspace_waiting.1','Waiting for status') : __uiText('components.ProbePanel.controller_offline.1.fig08_2','Controller offline')}</span> : status.state === 'Alarm' && !controllerResetPending ? (
+      {workspace && (!connected || !statusReceived) ? <span className="ds-header-state">{connected ? __uiText('components.Header.workspace_waiting.1.fig13_1','Waiting for status') : __uiText('components.ProbePanel.controller_offline.1.fig08_2.fig13_1','Controller offline')}</span> : status.state === 'Alarm' && !controllerResetPending ? (
         <button
           className={`tag ${stateBg(status.state)} ${stateColor(status.state)} cursor-pointer hover:opacity-80 active:opacity-60 text-base`}
           onClick={() => clearMachineAlarm(status.alarmCode)}
@@ -94,7 +95,7 @@ export function Header({ onSettingsClick, onAboutClick, isTablet, sticky, worksp
         </div>
       )}
 
-      {(!workspace || connected && statusReceived) && status.sdFilename && (
+      {!workspace && status.sdFilename && (
         <div className="flex items-center gap-2 text-sm text-text-muted min-w-0">
           {showHeaderProgress && (
             <>
@@ -143,9 +144,9 @@ export function Header({ onSettingsClick, onAboutClick, isTablet, sticky, worksp
         </>
       )}
 
-      <div className="ml-auto flex items-center gap-1">
+      <div className={`ml-auto flex items-center gap-1 ${workspace?"ds-header-utilities":""}`}>
         {connected ? (
-          <div className="mr-2 text-ok" role="img" aria-label={__uiText("components.Header.connected.1", "Connected")}>
+          <div className="mr-2 text-ok" role="img" aria-label={__uiText("components.Header.connected.1.fig13_2", "Connected")}>
             <Wifi size={isTablet ? 18 : 14} aria-hidden="true" />{workspace && <span>{__uiText("components.Header.connected.1.fig08_2","Connected")}</span>}
           </div>
         ) : (
@@ -158,9 +159,9 @@ export function Header({ onSettingsClick, onAboutClick, isTablet, sticky, worksp
           className={`btn-ghost ${isTablet ? 'px-3 py-2' : 'px-2 py-1.5'} text-base`}
           onClick={handleSoftReset}
           disabled={workspace && (!connected || probeActive)}
-          title={__uiText("components.Header.soft_reset.1", "Soft Reset")}
+          title={__uiText("components.Header.soft_reset.1", "Soft Reset")} aria-label={__uiText("components.Header.soft_reset.1.fig13_1", "Soft Reset")}
         >
-          {workspace ? __uiText("components.Header.soft_reset.1.fig08_2","Soft Reset") : "RST"}
+          {workspace ? <RotateCcw size={18}/> : "RST"}
         </button>
 
         {!workspace && <button
@@ -203,7 +204,7 @@ export function Header({ onSettingsClick, onAboutClick, isTablet, sticky, worksp
         {!workspace && <button
           className={`btn-ghost ${isTablet ? 'px-3 py-2' : 'px-2 py-1.5'}`}
           onClick={onSettingsClick}
-          title={__uiText("components.Header.settings.1", "Settings")}
+          title={__uiText("components.Header.settings.1.fig13_1", "Settings")}
         >
           <Settings size={18} />
         </button>}

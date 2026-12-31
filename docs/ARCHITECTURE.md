@@ -1,6 +1,6 @@
 # Current architecture
 
-This source map describes the FIG-09A runtime. FIG-10P adds an approved target migration in [UI redesign plan](UI-REDESIGN-PLAN.md); implementation is not yet represented in the source map. The upstream FigUI foundation is retained; the fork adds a purpose-built DarkScreen workspace and shared operating logic. [Historical FIG-01](FORK-ARCHITECTURE-FIG-01.md) captures the original design intent, not current contracts.
+This source map describes the FIG-13 development candidate. FIG-09A remains the previously accepted deployment; the FIG-10P design is recorded in [UI redesign plan](UI-REDESIGN-PLAN.md). The upstream FigUI foundation is retained; the fork adds a purpose-built DarkScreen workspace and shared operating logic. [Historical FIG-01](FORK-ARCHITECTURE-FIG-01.md) captures the original design intent, not current contracts.
 
 ## Layers and source map
 
@@ -14,17 +14,17 @@ This source map describes the FIG-09A runtime. FIG-10P adds an approved target m
 | Operations | [OperationsPanel.tsx](../src/components/OperationsPanel.tsx), [cam.ts](../src/lib/cam.ts) | Basic operation planning, parameter validation, geometry/preview, generated G-code and reviewed handoff. |
 | Tools | [WorkspaceToolLibrary.tsx](../src/components/WorkspaceToolLibrary.tsx), `workspaceTools.ts`, `ManualATCPanel` | Browser reference records versus distinct actual machine/tool-change state. |
 | Files/resources | `FileManager`, `Macros`, `Terminal`, `controllerFiles.ts`, `controllerResources.ts`, `gcodeCache.ts` | File source and availability, upload/download, terminal and origin-scoped preview cache. |
-| Setup | `SettingsPanel`, `MachineConfigView`, `ConfigStudio`, `RemoteConfigStudio`; `controllerConfig.ts`, `fluidSchema.ts`, `machineConfigViews.ts` | Reported configuration, detailed groups, config validation and editor. |
+| Settings | `SettingsPanel`, `MachineConfigView`, `ConfigStudio`, `RemoteConfigStudio`; `controllerConfig.ts`, `fluidSchema.ts`, `machineConfigViews.ts` | Reported configuration, detailed groups, config validation and editor. |
 | Styling | [index.css](../src/index.css), Tailwind configuration, shared components | Theme tokens, workspace layout/control styles; see [UI style guide](UI-STYLE-GUIDE.md). |
 | State and transport | [store.ts](../src/store.ts), `src/store/`, [ws.ts](../src/lib/ws.ts), [http.ts](../src/lib/http.ts), `parser.ts` | Shared machine snapshot, jobs, connection lifecycle, commands and acknowledgements, parsed reports. |
 | Simulation | `src/demo/`, `.env.demo`; optional `fluidnc-web-sim.py` | Simulated/test responses. Not a production hardware capability source. |
 | Build | `vite.config.ts`, `scripts/build-esp32.mjs`, `scripts/generate-icons.mjs`, `locales/` | Preact aliasing, local icons, catalogs, embedded pack/minify/compression. |
 
-## Approved target presentation migration (FIG-11–13)
+## FIG-13 presentation architecture (FIG-11–13)
 
-The underlying stores, WebSocket/HTTP transport, existing layouts/plugins, sender/hold/ATC, probe sequencer and CAM engine remain the functional foundation. The new target changes presentation, grouping and routing, not the meaning of machine actions.
+The underlying stores, WebSocket/HTTP transport, existing layouts/plugins, sender/hold/ATC, probe sequencer and CAM engine remain the functional foundation. The candidate changes presentation, grouping and routing, not the meaning of machine actions. The existing Run control markup is rendered in the cycle panel via a portal; the viewer remains the owner of action state and handlers.
 
-| Transition | Planned owning modules |
+| Transition | Owning modules |
 | --- | --- |
 | Integrated workflow header and horizontal read-only DRO | `App.tsx`, `Header.tsx`, `DarkScreenWorkspace.tsx`, `DRO.tsx`, shared CSS/viewport. Retain existing global callbacks and fallback layouts. |
 | Setup vs Settings | Existing Jog/axis-position helpers and SettingsPanel/MachineConfigView; separate workpiece actions from firmware/preferences. Preserve TabletTabId/plugin compatibility. |

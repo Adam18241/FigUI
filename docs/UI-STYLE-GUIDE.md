@@ -1,6 +1,6 @@
 # CNC/UI-inspired DarkScreen style guide
 
-**Revision 3 — approved at FIG-10P, target for combined FIG-11–13.** This is the forward design contract, not a claim that the target has shipped. The current runtime is FIG-09A; its exact previous design guide is available in [FIG-10 history](https://github.com/Adam18241/FigUI/blob/e5063f6469941bd06330baa7bc0b499db12f51a0/docs/UI-STYLE-GUIDE.md). See [implementation plan](UI-REDESIGN-PLAN.md) for the migration and [roadmap](ROADMAP.md) for milestones.
+**Revision 3 — approved at FIG-10P, implemented by the FIG-13 development candidate.** This is the house design contract; FIG-09A remains the previously accepted runtime. Its exact previous design guide is available in [FIG-10 history](https://github.com/Adam18241/FigUI/blob/e5063f6469941bd06330baa7bc0b499db12f51a0/docs/UI-STYLE-GUIDE.md). See [implementation plan](UI-REDESIGN-PLAN.md) for the migration and [roadmap](ROADMAP.md) for milestones.
 
 The operator's own CNC/UI v0.1.32 Run, Setup and Probing screenshots are the visual references: single integrated navigation, full-width DRO, compact blue-grey panels and amber selection, clear graphical task cards and two-pane workspaces. They depict a simulator; do not reproduce simulator-only labels, controls or fictitious machine data in the actual WebUI. This house style is a deliberate evolution of the current fork, not a copy of an unrelated commercial HMI or a recolor of upstream FigUI.
 

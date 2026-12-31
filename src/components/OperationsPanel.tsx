@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { uiText as __uiText, formatUi } from '../lib/i18n'
 import { CAM_KINDS, CAM_WCS, camFeedSeconds, canHandoffCam, camControllerIssues, cuttingFields, generateCam, geometryFields, isDrilling } from '../lib/cam'
-import type { CamDraft, CamField, CamKind, CamPlan, CamProblem, CamWcs } from '../lib/cam'
+import type { CamDraft, CamField, CamKind, CamPlan, CamProblem } from '../lib/cam'
 import { useMachineStore } from '../store'
 import { useGCodeStore } from '../store/gcode'
 import { parseDecimalInput } from '../lib/numberInput'
@@ -17,6 +17,19 @@ const OP_LABEL: Record<CamKind, string> = {
   bore: __uiText('components.OperationsPanel.bore.1', 'Circular bore / pocket'),
   drill: __uiText('components.OperationsPanel.drill.1', 'Drilling'),
   pattern: __uiText('components.OperationsPanel.pattern.1', 'Circular hole pattern'),
+}
+function OperationGraphic({kind}:{kind:CamKind}) {
+  const outline={fill:'var(--elevated)',stroke:'var(--text-muted)',strokeWidth:1.2}
+  const path={stroke:'var(--info)',strokeWidth:1.6,fill:'none'}
+  return <svg viewBox="0 0 78 42" aria-hidden="true">
+    {kind==='face'&&<><rect x="12" y="7" width="54" height="28" {...outline}/><path d="M7 10H71V17H7V24H71V31H7" {...path}/></>}
+    {kind==='contour'&&<><rect x="16" y="10" width="46" height="22" {...outline}/><rect x="10" y="4" width="58" height="34" rx="3" {...path}/></>}
+    {kind==='pocket'&&<><rect x="12" y="5" width="54" height="32" {...outline}/>{[0,1,2].map(i=><rect key={i} x={16+6*i} y={9+4*i} width={46-12*i} height={24-8*i} {...path}/>)}</>}
+    {kind==='slot'&&<><rect x="9" y="10" width="60" height="22" rx="11" {...outline}/><path d="M20 21H58" {...path}/><rect x="14" y="15" width="50" height="12" rx="6" {...path}/></>}
+    {kind==='bore'&&<><circle cx="39" cy="21" r="17" {...outline}/>{[6,11,15].map(r=><circle key={r} cx="39" cy="21" r={r} {...path}/>)}</>}
+    {kind==='drill'&&<><circle cx="39" cy="21" r="12" {...outline}/><path d="M24 21H54 M39 6V36" {...path}/><circle cx="39" cy="21" r="3" fill="var(--accent)"/></>}
+    {kind==='pattern'&&<><circle cx="39" cy="21" r="15" stroke="var(--text-muted)" strokeDasharray="3 2" fill="none"/>{Array.from({length:6},(_,i)=><circle key={i} cx={39+15*Math.cos(i*Math.PI/3)} cy={21+15*Math.sin(i*Math.PI/3)} r="3" fill="var(--info)"/>)}</>}
+  </svg>
 }
 const FIELD_LABEL: Record<CamField, string> = {
   x: 'X', y: 'Y',
@@ -113,7 +126,7 @@ function CamPreview({ plan, draft, activeField }: { plan: CamPlan; draft:CamDraf
         ? <circle key={i} cx={X(o.x)} cy={Y(o.y)} r={o.radius*scale} fill="var(--elevated)" stroke="var(--text-muted)" strokeWidth="1.2"/>
         : <rect key={i} x={X(o.x)} y={Y(o.y+o.height)} width={o.width*scale} height={o.height*scale} rx={o.type === 'capsule' ? o.height*scale/2 : 0} fill="var(--elevated)" stroke="var(--text-muted)" strokeWidth="1.2"/>)}
       <path d={rapid.join(' ')} stroke="var(--warn)" strokeWidth="1" strokeDasharray="4 3" fill="none" opacity=".85"/>
-      <path d={cut.join(' ')} stroke="var(--accent)" strokeWidth="1.3" fill="none" strokeLinecap="round"/>
+      <path d={cut.join(' ')} stroke="var(--info)" strokeWidth="1.3" fill="none" strokeLinecap="round"/>
       {first && <circle cx={X(first.x)} cy={Y(first.y)} r={plan.tool/2*scale} stroke="var(--ok)" strokeDasharray="3 2" fill="none"/>}
       {[...plunges.values()].map(p => <g key={`${p.x}/${p.y}`} stroke="var(--ok)" strokeWidth="1.4"><path d={`M${X(p.x)-3} ${Y(p.y)} h6 M${X(p.x)} ${Y(p.y)-3} v6`}/></g>)}
       {lengthMark && <g stroke={selected('length')} fill="none" strokeWidth={activeField==='length'?2:1}><path d={`M${lengthMark.x0} ${lengthMark.y} H${lengthMark.x1} M${lengthMark.x0} ${lengthMark.y-3} v6 M${lengthMark.x1} ${lengthMark.y-3} v6`}/></g>}
@@ -132,7 +145,7 @@ function CamPreview({ plan, draft, activeField }: { plan: CamPlan; draft:CamDraf
         <path d="M18 30 H112" stroke="var(--text-muted)" strokeWidth="1.6"/>
         <path d="M18 9 H112" stroke={activeField==='clearance'?'var(--accent)':'var(--warn)'} strokeDasharray="4 3" strokeWidth={activeField==='clearance'?2:1}/>
         {Array.from({length:Math.min(plan.layers-1,6)},(_,i)=><path key={i} d={`M18 ${30+26*(i+1)/Math.min(plan.layers,7)} H112`} stroke={activeField==='stepDown'?'var(--accent)':'var(--border-strong)'} strokeDasharray="2 2"/>)}
-        <path d="M18 56 H112" stroke="var(--accent)" strokeWidth={activeField==='depth'?2.5:1.5}/>
+        <path d="M18 56 H112" stroke={activeField==='depth'?'var(--accent)':'var(--info)'} strokeWidth={activeField==='depth'?2.5:1.5}/>
         <path d="M9 9 V56 M6 9 H12 M6 30 H12 M6 56 H12" stroke="var(--text-muted)"/>
         <text x="106" y="26" textAnchor="end">Z0</text>
       </svg>
@@ -196,13 +209,16 @@ export function OperationsPanel({ draft, stage, onStage:setStage, camTool, onToo
     <input onFocus={()=>setActiveField(name)} aria-label={fieldLabel(name,draft.kind)} type="text" inputMode={['x','y','angle'].includes(name) ? 'text' : name === 'count' || name === 'rpm' ? 'numeric' : 'decimal'} spellCheck={false} value={draft[name]} onChange={e=>set(name,e.target.value)} aria-invalid={issues.some(p=>p.field===name)} disabled={busy}/>
   </label>
   return <section className="panel ds-cam" aria-label={__uiText('components.OperationsPanel.heading.1', 'Machining operations')}>
-    <div className="ds-cam-header"><label className="ds-cam-operation"><span>{__uiText('components.OperationsPanel.operation.1', 'Operation')}</span><select aria-label={__uiText('components.OperationsPanel.operation_aria.1', 'Operation')} value={draft.kind} disabled={busy} onChange={e=>{set('kind',e.target.value as CamKind);setStage('geometry')}}>{CAM_KINDS.map(k=><option key={k} value={k}>{OP_LABEL[k]}</option>)}</select></label><div className="ds-cam-tabs">{STAGES.map(([id,label])=><button key={id} className="btn btn-ghost" aria-pressed={stage===id} onClick={()=>setStage(id)} disabled={busy}>{label}</button>)}</div></div>
+    <div className="ds-cam-kinds" role="group" aria-label={__uiText("components.OperationsPanel.operation_aria.1","Operation")}>
+      {CAM_KINDS.map(kind=><button key={kind} className="ds-feature-card" aria-pressed={draft.kind===kind} disabled={busy} onClick={()=>{if(kind!==draft.kind){set('kind',kind);setStage('geometry')}}}><OperationGraphic kind={kind}/><span>{OP_LABEL[kind]}</span></button>)}
+    </div>
+    <div className="ds-cam-tabs">{STAGES.map(([id,label])=><button key={id} className="btn btn-ghost" aria-pressed={stage===id} onClick={()=>setStage(id)} disabled={busy}>{label}</button>)}</div>
     <div className="ds-cam-main">
-      <div className="ds-cam-editor">
+      <div className="ds-cam-editor" data-stage={stage} data-kind={draft.kind}>
         {stage==='geometry' && <>
           <p className="ds-cam-hint">{circle ? __uiText('components.OperationsPanel.centre_origin.1', 'X and Y locate the centre in the selected work coordinate system.') : draft.kind === 'slot' ? __uiText('components.OperationsPanel.corner_origin.1', 'X and Y locate the lower-left corner of the feature. Slot runs along X.') : __uiText('components.OperationsPanel.corner_only.1', 'X and Y locate the lower-left corner of the feature.')}</p>
-          <div className="ds-cam-fields">{geometry.map(field)}<label className="ds-cam-field"><span>{__uiText('components.OperationsPanel.wcs.1', 'Work offset')}</span><select aria-label={__uiText('components.OperationsPanel.wcs_aria.1', 'Work offset')} value={draft.wcs} onChange={e=>set('wcs',e.target.value as CamWcs)} disabled={busy}>{CAM_WCS.map(w=><option key={w}>{w}</option>)}</select></label>
-          {draft.kind==='contour' && <label className="ds-cam-field"><span>{__uiText('components.OperationsPanel.compensation.1', 'Cutter side')}</span><select aria-label={__uiText('components.OperationsPanel.compensation_aria.1', 'Cutter side')} value={draft.side} onChange={e=>set('side',e.target.value as CamDraft['side'])} disabled={busy}><option value="outside">{__uiText('components.OperationsPanel.outside.1', 'Outside')}</option><option value="inside">{__uiText('components.OperationsPanel.inside.1', 'Inside')}</option></select></label>}</div>
+          <div className="ds-cam-fields">{geometry.map(field)}<div className="ds-cam-field ds-cam-wcs"><span>{__uiText('components.OperationsPanel.wcs.1','Work offset')}</span><div className="ds-tabs" role="group" aria-label={__uiText('components.OperationsPanel.wcs_aria.1','Work offset')}>{CAM_WCS.map(w=><button key={w} aria-pressed={draft.wcs===w} onClick={()=>set('wcs',w)} disabled={busy}>{w}</button>)}</div></div>
+          {draft.kind==='contour' && <div className="ds-cam-field ds-cam-side"><span>{__uiText('components.OperationsPanel.compensation.1','Cutter side')}</span><div className="ds-tabs">{([['outside',__uiText('components.OperationsPanel.outside.1','Outside')],['inside',__uiText('components.OperationsPanel.inside.1','Inside')]] as const).map(([side,label])=><button key={side} aria-pressed={draft.side===side} onClick={()=>set('side',side)} disabled={busy}>{label}</button>)}</div></div>}</div>
           <p className="ds-cam-hint">{draft.kind==='face' ? __uiText('components.OperationsPanel.face_hint.1', 'Facing overruns both X edges by the cutter radius.') : draft.kind==='contour' ? __uiText('components.OperationsPanel.contour_hint.1', 'Offset contour, without holding tabs or lead-in/out. Internal corners retain cutter radius.') : draft.kind==='pocket' ? __uiText('components.OperationsPanel.pocket_hint.1', 'Raster clearing plus a finishing perimeter. Internal corners retain cutter radius.') : draft.kind==='slot' || draft.kind==='bore' ? __uiText('components.OperationsPanel.curve_hint.1', 'Curved paths use linear chords (0.01 mm nominal chord tolerance).') : __uiText('components.OperationsPanel.drilling_hint.1', 'Pecks fully retract to clearance between depth increments.')}</p>
           <button className="btn btn-primary ds-cam-forward" onClick={()=>setStage('cutting')}>{__uiText('components.OperationsPanel.next_cutting.1', 'Cutting settings')}</button>
         </>}

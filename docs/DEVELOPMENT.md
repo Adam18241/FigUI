@@ -36,7 +36,7 @@ Only run one build writing `dist/` at a time. Preserve a known-good gzip outside
 
 ## Code and UI quality
 
-The approved next delivery combines FIG-11, FIG-12 and FIG-13. Read the [roadmap](ROADMAP.md), [implementation plan](UI-REDESIGN-PLAN.md) and target [UI guide](UI-STYLE-GUIDE.md). Preserve the FIG-09A functional floor and exact approved rollback. Finish shell, Setup/Probing and remaining workspaces in order; maintain explicit stage verification and only deliver one coherent implementation candidate.
+The FIG-13 candidate combines FIG-11, FIG-12 and FIG-13. Read the [roadmap](ROADMAP.md), [implementation plan](UI-REDESIGN-PLAN.md), [UI guide](UI-STYLE-GUIDE.md) and [stage report](FORK-PASS-FIG-13.md). Preserve the FIG-09A functional floor and exact approved rollback; close outstanding acceptance in FIG-14.
 
 Retain the upstream contribution standard: humans remain responsible for reading, understanding and reviewing every submitted change, including AI-generated code. Explain the behavior, scope, safety and verification; do not submit code you cannot explain or flood upstream with agent-generated pull requests. Focus on one reviewed improvement at a time.
 
@@ -80,7 +80,7 @@ Check long labels, wrapping, specificity of warnings, decimal handling, and actu
 
 ### Packed UI browser smoke test
 
-The FIG-09A missing Probing tab was observable on a real FluidNC deployment but not in demo. Test the actual gzip against an isolated mocked HTTP/WebSocket controller, not just the simulator. The optional [smoke-workspace.mjs](../scripts/smoke-workspace.mjs) harness exercises five capability scenarios (unconfigured, conflicting, configuration-only, toolsetter-only, startup report only) in Chromium. It verifies tab availability, disabled/enabled action state, compact layout, and tool setup handoff without clicking Run or connecting a controller. It rejects external network requests from its fixture context. The test is deliberately separate from `npm test`; Playwright is not a production dependency.
+The FIG-09A missing Probing tab was observable on a real FluidNC deployment but not in demo. Test the actual gzip against an isolated mocked HTTP/WebSocket controller, not just the simulator. The optional [smoke-workspace.mjs](../scripts/smoke-workspace.mjs) harness exercises five capability scenarios (unconfigured, conflicting, configuration-only, toolsetter-only, startup report only) plus a synthetic six-axis response in Chromium. It verifies tab availability, all 11 supported cycles in general-probe scenarios, disabled/enabled action state, compact layout, read-only DRO/subtab selection and tool setup handoff without clicking Run or connecting a controller. It rejects external network requests from its fixture context. The test is deliberately separate from `npm test`; Playwright is not a production dependency.
 
 After `npm run build:esp32`, with Playwright/Chromium available in an isolated dev tooling environment:
 
@@ -89,6 +89,17 @@ node scripts/smoke-workspace.mjs
 ```
 
 If Playwright is installed outside this repository, set `FIGUI_PLAYWRIGHT_MODULE` to its absolute JavaScript module path. If needed, set `FIGUI_CHROMIUM_EXECUTABLE` to a provisioned Chromium executable and `FIGUI_CHROMIUM_ARGS` to a JSON array of additional launch arguments. The default artifact path is `dist/index.html.gz`; override using the first script argument. The optional `FIGUI_SMOKE_SCREENSHOTS=1` writes screenshots under ignored `artifacts/workspace-smoke/`. Run from the repo root. A successful Chromium fixture is not a real FluidNC, Safari, electrical, motion or full-browser acceptance test.
+
+### Demo workspace browser audit
+
+With the same Playwright environment as the packed test, run:
+
+```sh
+npx vite build --mode demo --outDir artifacts/workspace-demo --emptyOutDir
+node scripts/audit-workspace-demo.mjs
+```
+
+The [audit script](../scripts/audit-workspace-demo.mjs) visits the eight primary workspaces, four target landscape sizes, Setup tasks/DRO modes, every probe family/direction and every CAM kind/stage. It asserts measured panel bounds and no JavaScript page errors, then verifies a demo file and a reviewed CAM-to-Run handoff without running motion. Set `FIGUI_SMOKE_SCREENSHOTS=1` to capture its screenshots. It blocks external network requests and all WebSockets. Visual review of actual screenshots and physical iPad/controller acceptance remain separate.
 
 ### Manual visual/review procedure
 

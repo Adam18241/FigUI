@@ -1,6 +1,6 @@
 # CNC/UI-inspired workspace redesign — FIG-11 to FIG-13
 
-**Status:** approved design direction; implementation pending at FIG-10P. **Current operating baseline:** FIG-09A. **Source baseline:** `04b3cd217848b0d18c9d0b1f651ef584e959174c` (FIG-10 plus local Windows build helper). See [Roadmap](ROADMAP.md) and [UI style guide](UI-STYLE-GUIDE.md).
+**Status:** approved design direction, implemented in the FIG-13 development candidate with outstanding acceptance in the [stage report](FORK-PASS-FIG-13.md). **Previously accepted operating baseline:** FIG-09A. **Source baseline:** `04b3cd217848b0d18c9d0b1f651ef584e959174c` (FIG-10 plus local Windows build helper). See [Roadmap](ROADMAP.md) and [UI style guide](UI-STYLE-GUIDE.md).
 
 ## 1. Intent and references
 

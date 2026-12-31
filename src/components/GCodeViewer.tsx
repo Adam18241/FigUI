@@ -1,5 +1,6 @@
 import { uiText as __uiText, formatUi } from '../lib/i18n'
-import { useRef, useEffect, useLayoutEffect, useState, useCallback, useMemo } from 'react'
+import { useRef, useEffect, useLayoutEffect, useState, useCallback, useMemo, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { Eye, Circle, Axis3D, Maximize2, Crosshair, Play, Pause, Square, CloudDrizzle, Waves, PowerOff, Zap, Orbit, Hand, ListStart, RotateCcw, FilePlus, X, AlertTriangle, Maximize, ChevronDown, Check, StepForward, Camera as CameraIcon, Rows2, Settings2, RefreshCw, ArrowUpToLine } from 'lucide-react'
 import { MOVE_FEED, MOVE_RAPID, NO_TOOL, type GCodeModel, type Segment, type SegmentTable } from '../lib/gcode'
 import { useMachineStore } from '../store'
@@ -1482,6 +1483,7 @@ function drawToolPosition(
 
 interface Props {
   workspace?: boolean
+  workspaceControlsHost?: HTMLElement | null
   className?: string
   isTablet?: boolean
   showOverrides?: boolean
@@ -1770,7 +1772,7 @@ function CameraPanel({ streamUrl, onSave }: { streamUrl: string, onSave: (url: s
   )
 }
 
-export function GCodeViewer({ className, isTablet, workspace = false, showOverrides, fitToViewSignal }: Props) {
+export function GCodeViewer({ className, isTablet, workspace = false, workspaceControlsHost, showOverrides, fitToViewSignal }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const webglCanvasRef = useRef<HTMLCanvasElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
@@ -3815,6 +3817,7 @@ export function GCodeViewer({ className, isTablet, workspace = false, showOverri
   const VCX = 54, VCY = 54, CUBE_S = 19
   const viewCubeData = is3D ? get3DViewCubeData(orbitState, cameraRef.current.up, VCX, VCY, CUBE_S) : null
 
+  const renderControls=(content:ReactNode)=>workspace&&workspaceControlsHost?createPortal(content,workspaceControlsHost):content
   return (
     <div className={`panel flex flex-col overflow-hidden ${className ?? ''}`}>
       <div className="relative z-30 flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-b border-border px-2.5 py-2">
@@ -4392,8 +4395,8 @@ export function GCodeViewer({ className, isTablet, workspace = false, showOverri
       {viewerPanelMode !== 'toolpath' && <CameraPanel streamUrl={mjpegStreamUrl} onSave={saveMjpegStreamUrl} />}
       </div>
 
-      {/* Permanent bottom strip */}
-      <div className={`shrink-0 border-t border-border bg-surface px-4 pt-2.5 pb-3 flex flex-col gap-2 ${workspace?"ds-run-controls":""}`}>
+      {/* Use the same control handlers/state in the tablet cycle panel. */}
+      {renderControls(<div className={`shrink-0 border-t border-border bg-surface px-4 pt-2.5 pb-3 flex flex-col gap-2 ${workspace?"ds-run-controls":""}`}>
         {/* Progress bar — only while a job is active */}
         {(isJobRunning || isJobHeld || simulationActive) && (
           <div className="flex flex-col gap-1.5">
@@ -4735,7 +4738,7 @@ export function GCodeViewer({ className, isTablet, workspace = false, showOverri
             )}
           </div>
         )}
-      </div>
+      </div>)}
       {showRestartFromLine && sourceText && fileName && (
         <RestartFromLineDialog
           sourceText={sourceText}

@@ -20,7 +20,8 @@ if (capture) mkdirSync(screenshotDir, { recursive: true })
 const host = 'figui-fixture.test'
 const origin = 'http://' + host
 const socketOrigin = 'ws://' + host
-const idle = '<Idle|MPos:5,8,-3|FS:0,0|WCO:0,0,0>\n'
+const idle3 = '<Idle|MPos:5,8,-3|FS:0,0|WCO:0,0,0>\n'
+const idle6 = '<Idle|MPos:5,8,-3,45,60,90|FS:0,0|WCO:0,0,0,0,0,0>\n'
 const gcodeModes = '[GC:G0 G54 G17 G21 G90 G94 M5 M9 T0 F0 S0]\nok\n'
 const cases = [
   { name: 'no-io', ss: '[MSG:INFO: Machine Default (Test Drive no I/O)]\nok\n', pins: ['no_pin', 'void.0'], available: false },
@@ -28,6 +29,7 @@ const cases = [
   { name: 'configured-fallback', ss: 'ok\n', pins: ['gpio.34:low', 'no_pin'], available: true },
   { name: 'toolsetter-only', ss: 'ok\n', pins: ['no_pin', 'gpio.25:low'], available: true, zOnly: true },
   { name: 'startup-report', ss: '[MSG:INFO: Probe Pin: GPIO_22]\nok\n', pins: null, available: true },
+  { name: 'six-axis', ss: 'ok\n', pins: ['gpio.34:low', 'no_pin'], available: true, axes: 6 },
 ]
 const readQueries = new Set(['[ESP800]json=yes', '$SS', '$$', '[ESP400]'])
 const launchArgs = JSON.parse(process.env.FIGUI_CHROMIUM_ARGS ?? '[]')
@@ -41,6 +43,7 @@ const browser = await chromium.launch({
 try {
   console.log('Testing', artifact)
   for (const scenario of cases) {
+    const idle=scenario.axes===6?idle6:idle3
     const context = await browser.newContext({
       viewport: { width: 1180, height: 820 },
       serviceWorkers: 'block',
@@ -74,7 +77,7 @@ try {
           if (cmd === '[ESP800]json=yes') {
             body = JSON.stringify({ data: {
               FWVersion: 'FluidNC 4.1.1 fixture', WebCommunication: 'Synchronous',
-              WebSocketPort: '80', WebSocketIP: host, HostName: host, Axisletters: 'XYZ',
+              WebSocketPort: '80', WebSocketIP: host, HostName: host, Axisletters: scenario.axes===6?'XYZABC':'XYZ',
             } })
             type = 'application/json'
           } else if (cmd === '$SS') {
@@ -121,15 +124,18 @@ try {
       page.on('pageerror', e => errors.push(e.message))
       await page.goto(origin + '/')
       await page.locator('.ds-primary').getByRole('button', { name: 'Probing', exact: true }).click()
-      const cycle = page.getByRole('combobox', { name: 'Probe cycle' })
+      const cycle = page.getByRole('group', { name: 'Probe cycle' })
       await cycle.waitFor()
+      const family=name=>cycle.getByRole('button',{name,exact:true})
+      const direction=name=>page.locator('.ds-probe-directions').getByRole('button',{name,exact:true})
       for (let i = 0; i < 100 && !requests.includes('[ESP400]'); i++) await page.waitForTimeout(100)
       assert(requests.includes('[ESP400]'), 'config request must occur')
       if (!scenario.available) {
         const disabled = page.getByRole('button', { name: 'Probe input required' })
         await disabled.waitFor()
         assert(await disabled.isDisabled())
-        await cycle.selectOption('edge-center-y')
+        await family('External edge centre').click()
+        await direction('Edge Center Y').click()
         assert(await disabled.isDisabled())
         assert.match(await page.locator('.ds-probe').innerText(), /No probe or toolsetter pin confirmed/)
         if (scenario.name === 'no-io') {
@@ -145,19 +151,51 @@ try {
         await page.locator('.ds-primary').getByRole('button', { name: 'Tools', exact: true }).click()
         await page.locator('.ds-subtabs').getByRole('button', { name: 'Tool setup', exact: true }).click()
         await page.getByRole('button', { name: 'Probe Z reference' }).click()
-        await page.waitForFunction(() => document.querySelector('select[aria-label="Probe cycle"]')?.value === 'z-surface')
-        assert.equal(await cycle.inputValue(), 'z-surface')
+        await page.waitForFunction(() => [...document.querySelectorAll('.ds-probe-cards button')].some(b=>b.textContent.trim()==='Z surface'&&b.getAttribute('aria-pressed')==='true'))
+        assert.equal(await family('Z surface').getAttribute('aria-pressed'),'true')
         assert(await disabled.isDisabled())
       } else {
-        await cycle.selectOption('z-surface')
+        await family('Z surface').click()
         const run = page.getByRole('button', { name: 'Run Z surface', exact: true })
         await run.waitFor()
         assert(await run.isEnabled())
-        if (scenario.zOnly) assert(await cycle.locator('option[value="x-negative"]').isDisabled())
+        if (scenario.zOnly) assert(await family('Edge finding').isDisabled())
         else {
-          await cycle.selectOption('x-negative')
-          assert(await page.getByRole('button', { name: /Run Probe X/ }).isEnabled())
+          for (const [group, labels] of [
+            ['Edge finding', ['Probe X−','Probe X+','Probe Y−','Probe Y+']],
+            ['Internal centre', ['X center','Y center']],
+            ['Bore centre', ['Bore center']],
+            ['Rectangular centre', ['Rectangle center']],
+            ['External edge centre', ['Edge Center X','Edge Center Y']],
+          ]) {
+            await family(group).click()
+            for (const label of labels) {
+              if (labels.length > 1) await direction(label).click()
+              assert(await page.getByRole('button', { name: 'Run ' + label, exact: true }).isEnabled(), label)
+            }
+          }
         }
+      }
+      await page.locator('.ds-primary').getByRole('button', { name: 'Setup', exact: true }).click()
+      for (const name of ['Position','Work offsets','MDI','Reference & zero']) {
+        await page.locator('.ds-setup-tabs').getByRole('button', { name, exact: true }).click()
+      }
+      for (const name of ['Machine','Both','Work']) {
+        await page.locator('.ds-position-band').getByRole('button', { name, exact: true }).click()
+      }
+      if(scenario.axes===6){
+        await page.setViewportSize({width:1024,height:650})
+        await page.waitForTimeout(200)
+        assert.equal(await page.locator('.ds-band-axis').count(),6)
+        for(const mode of ['Both','Work']){
+          await page.locator('.ds-position-band').getByRole('button',{name:mode,exact:true}).click()
+          const overflow=await page.locator('.ds-part-setup,.ds-setup-task,.ds-position-band').evaluateAll(els=>els.filter(e=>e.scrollWidth>e.clientWidth+4||e.scrollHeight>e.clientHeight+4).map(e=>e.className))
+          assert.deepEqual(overflow,[],'six-axis overflow')
+        }
+        if(capture)await page.screenshot({path:screenshotDir+'/six-axis-setup.png'})
+      }
+      for (const name of ['Run','Operations','Files','Diagnostics']) {
+        await page.locator('.ds-primary').getByRole('button', { name, exact: true }).click()
       }
       // No Run button is clicked. The explicit read-only request allowlist
       // also detects regression to unintended motion/configuration commands.

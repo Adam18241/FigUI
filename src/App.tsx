@@ -34,7 +34,7 @@ import { PluginFrame } from './components/PluginFrame'
 import { DesktopLayout } from './components/DesktopLayout'
 import { ManualATCPrompt } from './components/ManualATCPrompt'
 import { HoldPrompt } from './components/HoldPrompt'
-import { DarkScreenWorkspace } from './components/DarkScreenWorkspace'
+import { DarkScreenWorkspace, WorkspaceNavigation } from './components/DarkScreenWorkspace'
 import { TabletMainShell } from './components/TabletMainShell'
 import { ViewportProvider, useViewportMetrics } from './lib/viewport'
 import type { TabletTabId } from './lib/tabletTabs'
@@ -321,6 +321,7 @@ function AppContent() {
   const [controlsPlugin,  setControlsPlugin]  = useState<Plugin | null>(null)
   const [fullPlugin,      setFullPlugin]      = useState<Plugin | null>(null)
   const [jogPlugin,       setJogPlugin]       = useState<Plugin | null>(null)
+  const workspaceShell = workspaceProbeActive || (activeLayout==='tablet' && layoutMode==='tabbed' && !isPortrait && !isCompactLandscape && !jogPlugin && !workspacePlugin && !controlsPlugin && !fullPlugin)
 
   useEffect(() => {
     let firstFrame: number | null = null
@@ -852,7 +853,8 @@ function AppContent() {
       )}
 
       <Header
-        workspace={workspaceProbeActive || (layoutMode === 'tabbed' && !isPortrait && !isCompactLandscape && !jogPlugin && !workspacePlugin && !controlsPlugin && !fullPlugin)}
+        workspace={workspaceShell}
+        workspaceNavigation={workspaceShell ? <WorkspaceNavigation tab={workspaceProbeActive?'probing':tabletTab} setTab={setTabletTab} onSettings={()=>setSettingsOpen(true)} settingsOpen={settingsOpen} probeActive={workspaceProbeActive}/> : undefined}
         probeActive={workspaceProbeActive}
         isTablet={workspaceProbeActive || (layoutMode === 'tabbed' && !isPortrait && !isCompactLandscape)}
         onSettingsClick={() => { if (!workspaceProbeActive) setSettingsOpen(true) }}
@@ -937,7 +939,7 @@ function AppContent() {
 
       {(workspaceProbeActive || (!fullPlugin && activeLayout === 'tablet')) && (
         workspaceProbeActive || (layoutMode === 'tabbed' && !isPortrait && !isCompactLandscape && !jogPlugin && !workspacePlugin && !controlsPlugin) ? (
-          <DarkScreenWorkspace tab={workspaceProbeActive ? 'probing' : tabletTab} setTab={setTabletTab} onSetup={() => setSettingsOpen(true)} onLaunchPanel={handleLaunchPanel} probeActive={workspaceProbeActive} onProbeActiveChange={setWorkspaceProbeActive} setupOpen={settingsOpen} />
+          <DarkScreenWorkspace tab={workspaceProbeActive ? 'probing' : tabletTab} setTab={setTabletTab} onLaunchPanel={handleLaunchPanel} probeActive={workspaceProbeActive} onProbeActiveChange={setWorkspaceProbeActive} />
         ) : <TabletMainShell
           tabletTab={tabletTab}
           setTabletTab={setTabletTab}

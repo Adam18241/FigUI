@@ -1,6 +1,6 @@
 # Documentation index
 
-The current deployment is **FIG-09A**. FIG-10P is the operator-approved redesign planning baseline. [Roadmap](ROADMAP.md), [UI redesign plan](UI-REDESIGN-PLAN.md) and Revision 3 [UI style guide](UI-STYLE-GUIDE.md) specify the forward design for the combined FIG-11–13 delivery; the operator guide and architecture describe the current runtime until implementation is verified. Source and observed controller behavior are authoritative for actual behavior; do not treat planned features as shipped.
+The previously accepted deployment is **FIG-09A**. The **FIG-13 development candidate** implements the FIG-10P design in a combined FIG-11–13 pass. [Roadmap](ROADMAP.md), [UI redesign plan](UI-REDESIGN-PLAN.md), Revision 3 [UI style guide](UI-STYLE-GUIDE.md) and [FIG-13 report](FORK-PASS-FIG-13.md) identify the current design, implementation and outstanding acceptance. Source and actual controller behavior are authoritative; this is not a stable release.
 
 ## Current standards
 
@@ -29,6 +29,7 @@ These files preserve decisions and verification for their original passes. They 
 - [FIG-09A — production probing correction](FORK-PASS-FIG-09A.md)
 - [FIG-10 — documentation and repository maintenance](FORK-PASS-FIG-10.md)
 - [FIG-10P — approved redesign planning](FORK-PASS-FIG-10P.md)
+- [FIG-13 — combined structural redesign candidate](FORK-PASS-FIG-13.md)
 
 The existing [screenshots](screenshots/) folder contains upstream-era illustrations; these are retained for attribution/history, not a current visual reference. FIG-09/09A audit screenshots exist in their separately delivered packages. Use fresh captures from the exact current artifact for visual review.
 

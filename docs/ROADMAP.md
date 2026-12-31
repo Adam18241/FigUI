@@ -1,6 +1,6 @@
 # Fork development roadmap
 
-**Decision date:** 31 December 2026. **Planning baseline:** FIG-10P. **Runtime/deployment baseline:** FIG-09A; FIG-10 and the one-click build follow-up were maintenance only.
+**Decision date:** 31 December 2026. **Planning baseline:** FIG-10P. **Development candidate:** FIG-13. **Previously accepted deployment/rollback:** FIG-09A. FIG-14 is next for extended and physical acceptance.
 
 The operator has approved the design direction from their own CNC/UI v0.1.32 project, retaining FigUI's functioning FluidNC integration. The previous release-infrastructure-first ordering is superseded by this design-led roadmap; independent release infrastructure remains important but is not part of the visual implementation.
 
@@ -16,7 +16,7 @@ The operator has approved the design direction from their own CNC/UI v0.1.32 pro
 | Subsequent | Release isolation and reliability | Fork-specific update and locale downloads, matching Config Studio and plugin release sources; connection recovery, performance and further operator-driven features. |
 | Stable milestone | First stable version | Operator-approved runtime and documented machine acceptance, reproducible packaging, rollback and independent release path. |
 
-**FIG-11, FIG-12 and FIG-13 are one approved combined implementation pass.** Complete them in dependency order with intermediate review checkpoints; report each stage separately but deliver one coherent reviewed candidate (FIG-13) rather than partial live builds. Do not defer essential tests until FIG-14: every candidate must pass the development/release gates. FIG-14 is additional acceptance, extended regression and actual operator validation.
+**FIG-11, FIG-12 and FIG-13 were combined into the FIG-13 development candidate.** See the [stage report](FORK-PASS-FIG-13.md) for completed work and explicitly recorded verification gaps. FIG-14 follows for extended regression and actual operator acceptance. Do not call FIG-13 stable or assume the physical machine is validated.
 
 See [UI redesign implementation plan](UI-REDESIGN-PLAN.md) for detailed scope, requirements, risks, feature mapping and tests. See [style guide](UI-STYLE-GUIDE.md) for the new approved design contract. [Deployment](DEPLOYMENT.md) governs version provenance and rollback.
 

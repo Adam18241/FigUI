@@ -2,30 +2,31 @@
 
 A tablet-first CNC operating interface for FluidNC, developed in the [Adam18241/FigUI](https://github.com/Adam18241/FigUI) fork of [FigUI](https://github.com/figamore/FigUI). The goal is a cohesive, professional milling HMI for a dedicated iPad in landscape: touch-friendly controls, reliable machine feedback and a predictable workflow, without a separate PC in normal operation.
 
-**Planning baseline:** FIG-10P (operator-approved CNC/UI-inspired redesign). **Current runtime:** FIG-09A, unchanged by FIG-10P. The approved next delivery combines FIG-11, FIG-12 and FIG-13; see the [roadmap](docs/ROADMAP.md) and [implementation plan](docs/UI-REDESIGN-PLAN.md). The latest recommended deployment is still **FIG-09A**, not a new firmware or binary release. See the [changelog](CHANGELOG.md) and [deployment guide](docs/DEPLOYMENT.md).
+**Development candidate:** FIG-13 (combined FIG-11–13 implementation of the FIG-10P design). **Previously accepted deployment and exact rollback:** FIG-09A. FIG-13 is for supervised operator acceptance, not a stable release or firmware update. See the [pass report](docs/FORK-PASS-FIG-13.md), [roadmap](docs/ROADMAP.md), and [deployment guide](docs/DEPLOYMENT.md).
 
-## Operating workspace (current FIG-09A runtime)
+## Operating workspace (FIG-13 candidate)
 
-The planned redesign replaces the vertical context column with a horizontal DRO, integrates the header navigation and reorganizes Setup, Probing and machining choices. This is a target, not a statement that the new features are already deployed.
+The integrated header contains eight workflow tabs. The horizontal Work/Machine/Both DRO stays above the content; amber selects tasks, and blue-grey panels distinguish controls and readouts. Setup prepares the workpiece, while Settings configures the controller and interface.
 
 Select **Tabbed** layout and **DarkScreen** theme in interface settings. These are independent preferences. The workspace is designed for landscape; portrait, very short landscape and active plugins may use the existing adaptive layouts.
 
 | Tab | Purpose |
 | --- | --- |
 | Run | Loaded program, toolpath, position, execution, hold/recovery and controller feedback. |
-| Jog | Manual positioning, axis controls, step/continuous movement and position actions. |
+| Setup | Manual jog, reference and zero, position, work offsets and MDI. |
 | Probing | Graphical probe cycles, dimensions and contact results. Always visible in the DarkScreen workspace; execution depends on confirmed controller capability. |
-| Operations | Geometry → Cutting → Review for basic milling operations, with graphical preview and explicit download or Run handoff. |
 | Tools | Local cutter reference library, tool setup, spindle and override controls. |
-| Files | Controller/SD and local program management, macros, terminal and plugin access. |
-| Setup | Reported machine configuration, grouped configuration access and interface settings. |
+| Operations | Seven graphical milling choices; Geometry → Cutting → Review, accurate preview and explicit download or Run handoff. |
+| Files | Controller/SD and local program management, macros and plugins. |
+| Diagnostics | Controller status, reported input evidence, alarms and terminal. |
+| Settings | Reported machine configuration, grouped configuration access and interface preferences. |
 
 The interface builds on existing FigUI controller communication, job handling, file management, macro, configuration and plugin functionality. It is not an independent motion controller, full CAM package or safety system.
 
 ## Install on FluidNC
 
 1. Keep the versioned, known-good WebUI and back up controller configuration.
-2. Obtain the verified FIG-09A package, or build the source using the steps below.
+2. Keep the verified FIG-09A rollback and obtain the FIG-13 candidate package, or build the source using the steps below for supervised acceptance.
 3. With the machine idle and safe, upload the **single compressed `index.html.gz`** to FluidNC's local filesystem (using the existing WebUI/file manager or the controller's supported upload process). Do not unpack or upload the development `dist/index.html` in its place.
 4. Reopen the controller's LAN address, refresh the browser, select the workspace preferences and perform the [operator acceptance checks](docs/DEPLOYMENT.md#controller-acceptance).
 

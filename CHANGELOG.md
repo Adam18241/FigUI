@@ -2,6 +2,16 @@
 
 The fork uses development pass identifiers independently of the inherited upstream version and npm metadata. Read the individual records for exact scope and evidence; this is a concise navigation aid.
 
+## FIG-13 — Combined CNC/UI-inspired workspace candidate (2026-12-31)
+
+- FIG-11: integrated eight-tab header and horizontal live DRO; common blue-grey surfaces and amber selection.
+- FIG-12: manual jog and direct reference/zero, position, work-offset and MDI task tabs; six genuine probe families map to all eleven existing cycles.
+- FIG-13: refined Run layout with shared cycle control, machining feedback and overrides; graphical seven-kind Operations selector; retained Tools, Files and Settings; dedicated Diagnostics.
+- Existing motion, probing, CAM and job engines retained. Updated catalogs, production fixture and current guides.
+- Candidate only; physical/iPad acceptance, expanded regression and release isolation remain outstanding. FIG-09A remains exact rollback.
+
+[Pass report](docs/FORK-PASS-FIG-13.md).
+
 ## FIG-10P — Approved new design direction (2026-12-31)
 
 - Operator approved their original CNC/UI-inspired style: integrated header, horizontal DRO, direct graphical cards, amber/blue-grey palette and workpiece Setup distinct from machine Settings.
