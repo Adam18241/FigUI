@@ -2,10 +2,13 @@
 
 The previously accepted deployment is **FIG-09A**. The **FIG-13 development candidate** implements the FIG-10P design in a combined FIG-11–13 pass. [Roadmap](ROADMAP.md), [UI redesign plan](UI-REDESIGN-PLAN.md), Revision 3 [UI style guide](UI-STYLE-GUIDE.md) and [FIG-13 report](FORK-PASS-FIG-13.md) identify the current design, implementation and outstanding acceptance. Source and actual controller behavior are authoritative; this is not a stable release.
 
+**New session:** start with [Project status](PROJECT-STATUS.md) and [AGENTS.md](../AGENTS.md). The living handover records latest operator feedback, current candidate and next tasks.
+
 ## Current standards
 
 | Guide | Use it for |
 | --- | --- |
+| [Project status](PROJECT-STATUS.md) | Living handover, current candidate, target device, feedback, outstanding tests and next-pass scope. |
 | [Operator guide](USER-GUIDE.md) | Daily workflow, navigation, machine-state restrictions and feature limitations. |
 | [Roadmap](ROADMAP.md) | Approved stage ordering, combined delivery and deferred work. |
 | [UI redesign plan](UI-REDESIGN-PLAN.md) | Concrete FIG-11–13 scope, feature parity, migration and acceptance gates. |

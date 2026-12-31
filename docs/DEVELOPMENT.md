@@ -103,7 +103,7 @@ The [audit script](../scripts/audit-workspace-demo.mjs) visits the eight primary
 
 ### Manual visual/review procedure
 
-Record exact commit and artifact SHA, browser/viewport, scenario and the presence of mock/demo/controller. Follow the [style guide checklist](UI-STYLE-GUIDE.md#7-review-and-test-checklist) at all four sizes. Check all affected stages/actions, overflow, tab order, long content, selected/focus/disabled and error states. Capture current screenshots instead of republishing upstream or historical ones. Review diagnostic/action correspondence and safe state changes. Document untested real-device scenarios for the operator.
+Record exact commit and artifact SHA, browser/viewport, scenario and the presence of mock/demo/controller. Follow the [style guide checklist](UI-STYLE-GUIDE.md#7-review-and-test-checklist) at all reference sizes (the intended iPad's 1080×810 at DPR 2 is the primary target; extend the automated audit in FIG-14 as recorded in [Project status](PROJECT-STATUS.md)). Check all affected stages/actions, overflow, tab order, long content, selected/focus/disabled and error states. Capture current screenshots instead of republishing upstream or historical ones. Review diagnostic/action correspondence and safe state changes. Document untested real-device scenarios for the operator.
 
 ## Git and pass completion
 

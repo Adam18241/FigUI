@@ -20,6 +20,8 @@ The operator has approved the design direction from their own CNC/UI v0.1.32 pro
 
 See [UI redesign implementation plan](UI-REDESIGN-PLAN.md) for detailed scope, requirements, risks, feature mapping and tests. See [style guide](UI-STYLE-GUIDE.md) for the new approved design contract. [Deployment](DEPLOYMENT.md) governs version provenance and rollback.
 
+The [living project status](PROJECT-STATUS.md) records current operator feedback and FIG-14 acceptance details, including the intended 7th-generation iPad (1080×810 nominal landscape CSS at DPR 2). The specific device-size audit and hardware acceptance are pending.
+
 ## Scope discipline
 
 - Adopt the old CNC/UI operator experience, **not** its simulator-only behavior or missing FluidNC functionality.

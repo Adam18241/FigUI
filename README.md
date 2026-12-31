@@ -57,6 +57,7 @@ The latter produces `dist/index.html.gz`. On Windows, double-click [`build-deplo
 
 ## Documentation
 
+- [Project status and session handover](docs/PROJECT-STATUS.md) — start here to resume development, understand the current candidate, operator feedback and next priorities.
 - [Documentation index](docs/README.md) — current authoritative guides and historical records.
 - [Operator guide](docs/USER-GUIDE.md) — workflow, limitations and machine-state feedback.
 - [Roadmap](docs/ROADMAP.md) — approved development sequence and stable-release priorities.

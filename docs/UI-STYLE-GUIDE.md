@@ -43,6 +43,7 @@ The approved primary tabs, exact order: **Run | Setup | Probing | Tools | Operat
 
 | CSS viewport | Review requirement |
 | --- | --- |
+| 1080×810 | Primary intended 7th-generation iPad landscape at DPR 2 (2160×1620 physical pixels); capture native-resolution screenshots and check actual Safari visible viewport. Specific reference-size verification pending FIG-14. |
 | 1024×650 | Compact landscape (browser chrome); all routine primary actions fully reachable. |
 | 1024×768 | Base iPad-class landscape; all task card labels and inputs readable. |
 | 1180×820 | Original reference size; assess original screenshot proportions, modern functional improvements. |
@@ -147,7 +148,7 @@ Application preferences and machine configuration distinct. Existing grouped rep
 
 ## 7. Review and test checklist
 
-- [ ] Check all 8 primary tabs, selected state, meaningful global status, and horizontal Work/Machine/Both DRO at 1024×650, 1024×768, 1180×820, 1366×1024 and multi-axis cases.
+- [ ] Check all 8 primary tabs, selected state, meaningful global status, and horizontal Work/Machine/Both DRO at 1080×810 (DPR 2), 1024×650, 1024×768, 1180×820, 1366×1024 and multi-axis cases.
 - [ ] All routine touch targets ≥44 px, no body scrolling/zoom requirement, clipping or inaccessible action; sensible responsive fallback, safe-area, keyboard and existing viewer gestures.
 - [ ] Common palette, contrast, typography, spacing, header and bottom alignment, semantic color and direct controls. No redundant headings, dropdowns for small fixed sets, gratuitous filler, fake simulator status or missing feature access.
 - [ ] Accurate diagrams and all supported cycle/kind routes with live context, persistence and no implicit motion. Verify absence of "runnable" unsupported routines.
