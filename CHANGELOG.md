@@ -1,0 +1,33 @@
+# Fork changelog
+
+The fork uses development pass identifiers independently of the inherited upstream version and npm metadata. Read the individual records for exact scope and evidence; this is a concise navigation aid.
+
+## FIG-10 — Repository maintenance (2026-12-31)
+
+- Reoriented the root README for the current milling HMI; created authoritative operator, architecture, development and deployment references, documentation index and agent instructions.
+- Consolidated the comprehensive UI style guide against the accepted FIG-09A implementation, including shared tokens, touch/layout standards, each workspace and state/verification rules.
+- Improved ignore rules for local artifacts/secrets and made the production probing smoke fixture repeatable as an optional developer script.
+- Preserved source history, existing upstream assets/plugin guidance, production code and the known-good FIG-09A deployment. Documented inherited upstream download/asset limitations; no new WebUI release.
+
+[Pass report](docs/FORK-PASS-FIG-10.md).
+
+## FIG-09A — Real controller probing navigation (2026-12-31)
+
+Always display DarkScreen Probing, even with no confirmed probe capability. Resolve pin evidence from startup and machine configuration; fail closed for unassigned/conflicting evidence and restrict toolsetter-only to Z reference. Correct Tool Setup handoff. Five packed mock-controller scenarios, full tests and ESP32 build passed; actual physical acceptance remains separate. Latest recommended deployment.
+
+[Pass report](docs/FORK-PASS-FIG-09A.md).
+
+## FIG-09 — Workflow and operating detail (2026-12-31)
+
+Shared spacing/control consistency, clearer Run/Jog actions, graphical/persisted probing details, staged Operations with cutter handoff and review, local tool library, aligned Files and grouped Setup. 193 browser layout/state checks, full tests and embedded build recorded; actual hardware/Safari work remains.
+
+[Pass report](docs/FORK-PASS-FIG-09.md).
+
+## Earlier development
+
+- [FIG-08](docs/FORK-PASS-FIG-08.md) — workspace maturity.
+- [FIG-07](docs/FORK-PASS-FIG-07.md).
+- [FIG-06B](docs/FORK-PASS-FIG-06B.md).
+- [Initial fork architecture (FIG-01)](docs/FORK-ARCHITECTURE-FIG-01.md) and [baseline (FIG-00)](docs/FORK-BASELINE-FIG-00.md).
+
+Older records and upstream Git history remain intact. No absent pass details are inferred.

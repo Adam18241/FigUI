@@ -5,3 +5,17 @@ dist/
 strip.sh
 notes.md
 fluidnc-config-spec.md
+
+# Local development and validation output (not versioned releases)
+/artifacts/
+/coverage/
+/test-results/
+/playwright-report/
+*.log
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# Local secrets/overrides; tracked .env.demo is intentional
+.env.local
+.env.*.local
