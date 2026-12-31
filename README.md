@@ -50,7 +50,7 @@ npm test
 npm run build:esp32
 ```
 
-The latter produces `dist/index.html.gz`. See [Development](docs/DEVELOPMENT.md) for all build modes, local testing and contribution standards. The generated bundle is not tracked in Git.
+The latter produces `dist/index.html.gz`. On Windows, double-click [`build-deployment.bat`](build-deployment.bat) to pull the latest `develop`, install locked dependencies, test, build and preserve exact previous artifacts. See [the one-click deployment instructions](docs/DEPLOYMENT.md#windows-one-click-build). See [Development](docs/DEVELOPMENT.md) for all build modes, local testing and contribution standards. The generated bundle is not tracked in Git.
 
 ## Documentation
 

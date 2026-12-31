@@ -11,6 +11,8 @@ The fork uses development pass identifiers independently of the inherited upstre
 
 [Pass report](docs/FORK-PASS-FIG-10.md).
 
+**Tooling follow-up:** added a Windows one-click deployment builder with fast-forward-only updates, tests, verified gzip and content-addressed rollback archives. No runtime or release change.
+
 ## FIG-09A — Real controller probing navigation (2026-12-31)
 
 Always display DarkScreen Probing, even with no confirmed probe capability. Resolve pin evidence from startup and machine configuration; fail closed for unassigned/conflicting evidence and restrict toolsetter-only to Z reference. Correct Tool Setup handoff. Five packed mock-controller scenarios, full tests and ESP32 build passed; actual physical acceptance remains separate. Latest recommended deployment.

@@ -16,6 +16,19 @@ FIG-10 is a documentation/maintenance pass. It intentionally does **not** replac
 
 Source provenance and previous pack/test details: [FIG-09A report](FORK-PASS-FIG-09A.md). This is the package previously delivered to the operator; not a newly published GitHub release. Do not infer the deployed file from the upstream About version or npm version. Compare its artifact identity/features and source commit. Different build inputs, exact file bytes, catalog/build ID and toolchain may change an otherwise functionally equivalent gzip.
 
+## Windows one-click build
+
+After cloning the fork and selecting a clean `develop` branch, double-click [`build-deployment.bat`](../build-deployment.bat) in the repository root. Git, Node.js 24 (recommended) and npm must be available on PATH. For an existing checkout, first pull the change introducing the launcher.
+
+The launcher calls [the portable build helper](../scripts/build-deployment.mjs). It fast-forwards only from `origin/develop`, rejects a dirty tracked working tree or local-only commits, preserves prior generated artifacts, runs locked `npm ci`, `npm test` and `npm run build:esp32`, and verifies the gzip.
+
+- **Upload candidate:** `artifacts/deployments/latest/index.html.gz` (a copy of the verified `dist/index.html.gz`).
+- **Archive:** `artifacts/deployments/archive/<sha256>/index.html.gz` with source commit, timestamp, locale, build tool versions, byte size and hash in `build-<commit>.json`. Existing files with unknown origin are preserved and labeled `preexisting.json` rather than assigned an incorrect commit.
+- If a pull, test, build or validation fails, the script reports failure and retains the last successful latest copy and archives. Do not use an incomplete `dist/` result.
+- Run only one build at a time. For terminal/automation use, run `build-deployment.bat --no-pause` (Windows) or `node scripts/build-deployment.mjs` (other platforms from the repo root).
+
+This produces a **local development deployment candidate**, not a published release, and makes no controller changes. The previous operator-approved package remains authoritative until a new candidate is accepted. Do not mistake a successful build for hardware acceptance.
+
 ## Build and package an approved runtime pass
 
 Use the locked dependencies and Node 24. Clean checkout with known source head:

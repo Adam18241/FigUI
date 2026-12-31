@@ -30,6 +30,8 @@ On a user-owned checkout do not pull over uncommitted changes. If changing an ex
 | `npm run test:config`, `npm run test:studio` | Targeted configuration/Studio contract tests. |
 | `npm run test:pack`, `npm run test:i18n-coverage` | Embedded packing and strict localization checks. |
 
+For a Windows one-click update, test, build and archive workflow, use [`build-deployment.bat`](../build-deployment.bat). It is documented in [Deployment](DEPLOYMENT.md#windows-one-click-build); its portable helper has a local Git fixture regression test.
+
 Only run one build writing `dist/` at a time. Preserve a known-good gzip outside `dist/` before rebuilding. Do not send dev/demo artifacts to FluidNC. `npm test` discovers `scripts/test-*.ts` and `scripts/test-*.mjs` via `scripts/run-tests.mjs`, with extra WebUI/resources/strict i18n commands in package.json. Optional Python simulator and robot-workspace tests are separate; run relevant ones with prerequisites and record if skipped. See [package.json](../package.json) for other named commands.
 
 ## Code and UI quality
