@@ -2,6 +2,14 @@
 
 The fork uses development pass identifiers independently of the inherited upstream version and npm metadata. Read the individual records for exact scope and evidence; this is a concise navigation aid.
 
+## FIG-10P — Approved new design direction (2026-12-31)
+
+- Operator approved their original CNC/UI-inspired style: integrated header, horizontal DRO, direct graphical cards, amber/blue-grey palette and workpiece Setup distinct from machine Settings.
+- Added [roadmap](docs/ROADMAP.md) and [combined FIG-11–13 implementation plan](docs/UI-REDESIGN-PLAN.md), revised the style guide and AGENTS instructions and clarified current-versus-planned documentation.
+- Preserved the working FIG-09A runtime/package and all original historical records. No runtime change or new deployment.
+
+[Pass report](docs/FORK-PASS-FIG-10P.md).
+
 ## FIG-10 — Repository maintenance (2026-12-31)
 
 - Reoriented the root README for the current milling HMI; created authoritative operator, architecture, development and deployment references, documentation index and agent instructions.

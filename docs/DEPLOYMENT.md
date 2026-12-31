@@ -2,7 +2,7 @@
 
 ## Current verified deployment
 
-FIG-10 is a documentation/maintenance pass. It intentionally does **not** replace the existing FIG-09A runtime package.
+FIG-10 and FIG-10P are documentation/maintenance and redesign-planning passes. They intentionally do **not** replace the existing FIG-09A runtime package. The [approved redesign](UI-REDESIGN-PLAN.md) will deliver one combined FIG-11–13 candidate only after the required gates; the previously approved FIG-09A gzip must remain the exact rollback.
 
 | Identity | Value |
 | --- | --- |

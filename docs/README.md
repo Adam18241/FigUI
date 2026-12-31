@@ -1,13 +1,15 @@
 # Documentation index
 
-The current guides describe the fork's **FIG-09A runtime**, with maintenance work in FIG-10. They supersede earlier design proposals when those conflict with current implementation. Source and observed controller behavior are the final authority; discrepancies should be reported rather than hidden.
+The current deployment is **FIG-09A**. FIG-10P is the operator-approved redesign planning baseline. [Roadmap](ROADMAP.md), [UI redesign plan](UI-REDESIGN-PLAN.md) and Revision 3 [UI style guide](UI-STYLE-GUIDE.md) specify the forward design for the combined FIG-11–13 delivery; the operator guide and architecture describe the current runtime until implementation is verified. Source and observed controller behavior are authoritative for actual behavior; do not treat planned features as shipped.
 
 ## Current standards
 
 | Guide | Use it for |
 | --- | --- |
 | [Operator guide](USER-GUIDE.md) | Daily workflow, navigation, machine-state restrictions and feature limitations. |
-| [UI style guide](UI-STYLE-GUIDE.md) | Layout, colors, typography, reusable controls, interactions, state language and review requirements. |
+| [Roadmap](ROADMAP.md) | Approved stage ordering, combined delivery and deferred work. |
+| [UI redesign plan](UI-REDESIGN-PLAN.md) | Concrete FIG-11–13 scope, feature parity, migration and acceptance gates. |
+| [UI style guide](UI-STYLE-GUIDE.md) | Revision 3 approved target: layout, colors, typography, graphical selection, interactions and review requirements. |
 | [Architecture](ARCHITECTURE.md) | Components, stores, controller transport, data ownership and build boundaries. |
 | [Development](DEVELOPMENT.md) | Setup, local builds, simulation, test matrix and contribution workflow. |
 | [Deployment and rollback](DEPLOYMENT.md) | Versioned ESP32 bundles, validation, retained rollback and manual installation. |
@@ -26,6 +28,7 @@ These files preserve decisions and verification for their original passes. They 
 - [FIG-09](FORK-PASS-FIG-09.md)
 - [FIG-09A — production probing correction](FORK-PASS-FIG-09A.md)
 - [FIG-10 — documentation and repository maintenance](FORK-PASS-FIG-10.md)
+- [FIG-10P — approved redesign planning](FORK-PASS-FIG-10P.md)
 
 The existing [screenshots](screenshots/) folder contains upstream-era illustrations; these are retained for attribution/history, not a current visual reference. FIG-09/09A audit screenshots exist in their separately delivered packages. Use fresh captures from the exact current artifact for visual review.
 

@@ -1,6 +1,6 @@
 # Current architecture
 
-FIG-10 describes the FIG-09A runtime. The upstream FigUI foundation is retained; the fork adds a purpose-built DarkScreen workspace and shared operating logic. [Historical FIG-01](FORK-ARCHITECTURE-FIG-01.md) captures the original design intent, not current contracts.
+This source map describes the FIG-09A runtime. FIG-10P adds an approved target migration in [UI redesign plan](UI-REDESIGN-PLAN.md); implementation is not yet represented in the source map. The upstream FigUI foundation is retained; the fork adds a purpose-built DarkScreen workspace and shared operating logic. [Historical FIG-01](FORK-ARCHITECTURE-FIG-01.md) captures the original design intent, not current contracts.
 
 ## Layers and source map
 
@@ -19,6 +19,20 @@ FIG-10 describes the FIG-09A runtime. The upstream FigUI foundation is retained;
 | State and transport | [store.ts](../src/store.ts), `src/store/`, [ws.ts](../src/lib/ws.ts), [http.ts](../src/lib/http.ts), `parser.ts` | Shared machine snapshot, jobs, connection lifecycle, commands and acknowledgements, parsed reports. |
 | Simulation | `src/demo/`, `.env.demo`; optional `fluidnc-web-sim.py` | Simulated/test responses. Not a production hardware capability source. |
 | Build | `vite.config.ts`, `scripts/build-esp32.mjs`, `scripts/generate-icons.mjs`, `locales/` | Preact aliasing, local icons, catalogs, embedded pack/minify/compression. |
+
+## Approved target presentation migration (FIG-11–13)
+
+The underlying stores, WebSocket/HTTP transport, existing layouts/plugins, sender/hold/ATC, probe sequencer and CAM engine remain the functional foundation. The new target changes presentation, grouping and routing, not the meaning of machine actions.
+
+| Transition | Planned owning modules |
+| --- | --- |
+| Integrated workflow header and horizontal read-only DRO | `App.tsx`, `Header.tsx`, `DarkScreenWorkspace.tsx`, `DRO.tsx`, shared CSS/viewport. Retain existing global callbacks and fallback layouts. |
+| Setup vs Settings | Existing Jog/axis-position helpers and SettingsPanel/MachineConfigView; separate workpiece actions from firmware/preferences. Preserve TabletTabId/plugin compatibility. |
+| Graphical probe families | `ProbePanel.tsx` presentation, six families → 11 existing IDs with direct direction/axis choices; reuse capability/sequence/preset logic. |
+| Graphical CAM selection | `OperationsPanel.tsx` presentation, seven existing kinds → current validation/preview/generator/Run handoff. |
+| Other workspace presentation | Existing GCodeViewer/JobControl, WorkspaceToolLibrary, FileManager/Macros/PluginLauncher, Terminal and configuration components; map diagnostics and settings access without dropping features. |
+
+No new controller protocol, unverified probing algorithms, arbitrary offset-write paths, fake reported results, or simulated hardware controls are part of the approved scope. See [plan](UI-REDESIGN-PLAN.md) for precise acceptance mapping. Update this architecture map after verified implementation.
 
 ## Data and control flow
 

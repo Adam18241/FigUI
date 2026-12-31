@@ -1,5 +1,7 @@
 # Operator guide
 
+**Applies to the current FIG-09A deployment.** The approved [new workspace design](UI-REDESIGN-PLAN.md) is planned for FIG-11–13; Setup will mean part preparation and Settings will mean device/preferences. The current tabs and actions below remain accurate until the new runtime is verified. Do not use planned controls as operational instructions.
+
 ## Start a session
 
 Use the controller's LAN address in Safari (or another supported modern browser). Select Tabbed layout and DarkScreen theme in interface settings. Preferences belong to that browser origin. In normal landscape use the top row to switch tasks; machine state, connection status and relevant position/job context stay visible. Portrait and short screens retain adaptive layouts.

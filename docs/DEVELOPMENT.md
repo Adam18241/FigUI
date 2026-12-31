@@ -36,6 +36,8 @@ Only run one build writing `dist/` at a time. Preserve a known-good gzip outside
 
 ## Code and UI quality
 
+The approved next delivery combines FIG-11, FIG-12 and FIG-13. Read the [roadmap](ROADMAP.md), [implementation plan](UI-REDESIGN-PLAN.md) and target [UI guide](UI-STYLE-GUIDE.md). Preserve the FIG-09A functional floor and exact approved rollback. Finish shell, Setup/Probing and remaining workspaces in order; maintain explicit stage verification and only deliver one coherent implementation candidate.
+
 Retain the upstream contribution standard: humans remain responsible for reading, understanding and reviewing every submitted change, including AI-generated code. Explain the behavior, scope, safety and verification; do not submit code you cannot explain or flood upstream with agent-generated pull requests. Focus on one reviewed improvement at a time.
 
 - Read [AGENTS.md](../AGENTS.md), current [architecture](ARCHITECTURE.md) and [style guide](UI-STYLE-GUIDE.md). Work on a bounded, approved scope and retain useful upstream features.
@@ -70,7 +72,8 @@ Check long labels, wrapping, specificity of warnings, decimal handling, and actu
 | --- | --- |
 | Documentation only | Link/path review, source/diff integrity; full suite and embedded build when feasible, no automatic new deployment. |
 | Commands, stores, job/probe/jog | Targeted unit/fixture tests: normal, denied, stale state, startup, alarm, busy/job/ATC, hold, interrupted/reconnect, changing evidence at action time. Validate no motion in test. |
-| UI | Review affected workspace at reference sizes and fallback layouts; keyboard, touch, status and focus; test with production pack plus controller fixture. |
+| UI | Review all eight target workspaces/stages at reference sizes, horizontal DRO Work/Machine/Both and multi-axis/long labels, original fallbacks; keyboard, touch, status and focus; test with production pack plus controller fixture. |
+| Graphical selection and navigation | Direct card/family/axis/stage mapping, every existing 11 probe cycles and seven CAM generators, retained draft/presets, disabled/unsupported states, no commands on selection, and no lost feature access. |
 | Operations/tools/resources | Validate boundaries and invalid input, draft/preset/cache persistence, provenance, handoff, no implicit execution and disconnect handling. |
 | Config/transport/plugins | Existing tests plus impacted contract, failure/retry/recovery, original layouts and safe command restrictions. |
 | All runtime changes | Full suite, ESP32 build, gzip integrity, bundle comparison and packed boot. Physical verification is an Operator acceptance item, not a simulator result. |
@@ -89,7 +92,7 @@ If Playwright is installed outside this repository, set `FIGUI_PLAYWRIGHT_MODULE
 
 ### Manual visual/review procedure
 
-Record exact commit and artifact SHA, browser/viewport, scenario and the presence of mock/demo/controller. Follow the [style guide checklist](UI-STYLE-GUIDE.md#7-review-checklist) at all four sizes. Check all affected stages/actions, overflow, tab order, long content, selected/focus/disabled and error states. Capture current screenshots instead of republishing upstream or historical ones. Review diagnostic/action correspondence and safe state changes. Document untested real-device scenarios for the operator.
+Record exact commit and artifact SHA, browser/viewport, scenario and the presence of mock/demo/controller. Follow the [style guide checklist](UI-STYLE-GUIDE.md#7-review-and-test-checklist) at all four sizes. Check all affected stages/actions, overflow, tab order, long content, selected/focus/disabled and error states. Capture current screenshots instead of republishing upstream or historical ones. Review diagnostic/action correspondence and safe state changes. Document untested real-device scenarios for the operator.
 
 ## Git and pass completion
 

@@ -2,9 +2,11 @@
 
 A tablet-first CNC operating interface for FluidNC, developed in the [Adam18241/FigUI](https://github.com/Adam18241/FigUI) fork of [FigUI](https://github.com/figamore/FigUI). The goal is a cohesive, professional milling HMI for a dedicated iPad in landscape: touch-friendly controls, reliable machine feedback and a predictable workflow, without a separate PC in normal operation.
 
-**Current development baseline:** FIG-10 (repository maintenance and documentation), retaining the FIG-09A operating interface. The latest recommended deployment is still **FIG-09A**, not a new firmware or binary release. See the [changelog](CHANGELOG.md) and [deployment guide](docs/DEPLOYMENT.md).
+**Planning baseline:** FIG-10P (operator-approved CNC/UI-inspired redesign). **Current runtime:** FIG-09A, unchanged by FIG-10P. The approved next delivery combines FIG-11, FIG-12 and FIG-13; see the [roadmap](docs/ROADMAP.md) and [implementation plan](docs/UI-REDESIGN-PLAN.md). The latest recommended deployment is still **FIG-09A**, not a new firmware or binary release. See the [changelog](CHANGELOG.md) and [deployment guide](docs/DEPLOYMENT.md).
 
-## Operating workspace
+## Operating workspace (current FIG-09A runtime)
+
+The planned redesign replaces the vertical context column with a horizontal DRO, integrates the header navigation and reorganizes Setup, Probing and machining choices. This is a target, not a statement that the new features are already deployed.
 
 Select **Tabbed** layout and **DarkScreen** theme in interface settings. These are independent preferences. The workspace is designed for landscape; portrait, very short landscape and active plugins may use the existing adaptive layouts.
 
@@ -56,7 +58,9 @@ The latter produces `dist/index.html.gz`. On Windows, double-click [`build-deplo
 
 - [Documentation index](docs/README.md) — current authoritative guides and historical records.
 - [Operator guide](docs/USER-GUIDE.md) — workflow, limitations and machine-state feedback.
-- [UI style guide](docs/UI-STYLE-GUIDE.md) — design system, touch interaction, every workspace and acceptance guidelines.
+- [Roadmap](docs/ROADMAP.md) — approved development sequence and stable-release priorities.
+- [UI redesign plan](docs/UI-REDESIGN-PLAN.md) — combined FIG-11–13 scope, current feature parity and acceptance gates.
+- [UI style guide](docs/UI-STYLE-GUIDE.md) — approved Revision 3 target design system, touch interaction, workspaces and acceptance guidelines.
 - [Architecture](docs/ARCHITECTURE.md) — source map, controller boundaries and data ownership.
 - [Development](docs/DEVELOPMENT.md) — local setup, test gates and release hygiene.
 - [Deployment and rollback](docs/DEPLOYMENT.md) — build packaging, provenance and bench checks.
